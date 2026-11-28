@@ -38,6 +38,7 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
+import androidx.media3.session.SessionResult
 import android.view.KeyEvent
 import com.wanderwildwood.jimeikin.data.ArtistNames
 import com.wanderwildwood.jimeikin.data.MusicServerClient
@@ -45,6 +46,7 @@ import com.wanderwildwood.jimeikin.data.ServerLogin
 import com.wanderwildwood.jimeikin.data.serverClient
 import com.wanderwildwood.jimeikin.glance.NowPlaying
 import com.wanderwildwood.jimeikin.playback.ButtonAction
+import com.wanderwildwood.jimeikin.playback.ExternalStop
 import com.wanderwildwood.jimeikin.playback.QueueSkips
 import com.wanderwildwood.jimeikin.playback.SkipButtonMode
 import com.wanderwildwood.jimeikin.playback.SkipButtons
@@ -402,11 +404,55 @@ class PlaybackService : MediaSessionService() {
                     return result
                 }
 
+                // A real Stop key - on a headset or in a car - still stops. It arrives here as
+                // a media button rather than as a controller command, so the guard in
+                // onPlayerCommandRequest below never sees it. The key going up is swallowed
+                // too: the up that ends the press must not stop a second time.
+                @Suppress("DEPRECATION")
                 override fun onMediaButtonEvent(
                     session: MediaSession,
                     controllerInfo: MediaSession.ControllerInfo,
                     intent: Intent,
-                ): Boolean = onSkipButton(sessionPlayer, intent)
+                ): Boolean {
+                    val key = intent.getParcelableExtra<KeyEvent>(Intent.EXTRA_KEY_EVENT)
+                    if (key?.keyCode == KeyEvent.KEYCODE_MEDIA_STOP) {
+                        if (key.action == KeyEvent.ACTION_DOWN) sessionPlayer.stop()
+                        return true
+                    }
+                    return onSkipButton(sessionPlayer, intent)
+                }
+
+                // A launcher that holds a controller must not stop a running playback: Kalm
+                // Launcher on MuditaOS 2.0 did as its own music player took over the media
+                // notification, which stopped the music on Home and on the lock screen
+                // (wanderwildwood/jimeikin#12). This app's own screen and media notification
+                // arrive under this app's package, so only those may stop. A real Stop key is
+                // handled in onMediaButtonEvent above and still stops.
+                //
+                // Media3 1.10 deprecates this callback in favour of changing the player's
+                // available commands, but it is still called for every controller's command
+                // and is the one place that has the controller and the command together.
+                @Suppress("OVERRIDE_DEPRECATION")
+                override fun onPlayerCommandRequest(
+                    session: MediaSession,
+                    controller: MediaSession.ControllerInfo,
+                    playerCommand: Int,
+                ): Int {
+                    if (ExternalStop.refused(
+                            playerCommand,
+                            player.playWhenReady,
+                            this@PlaybackService.packageName,
+                            controller.packageName,
+                        )
+                    ) {
+                        android.util.Log.i(
+                            "PlaybackService",
+                            "Refused stop from ${controller.packageName} while playing",
+                        )
+                        return SessionResult.RESULT_ERROR_NOT_SUPPORTED
+                    }
+                    return SessionResult.RESULT_SUCCESS
+                }
             })
             .build()
         _activeSession.value = mediaSession
