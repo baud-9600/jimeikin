@@ -1,5 +1,6 @@
 # 自鳴琴 jimeikin — Music Box
 
+[![Open Weights Endorsed](https://kongeskog.github.io/boycott-claude/badges/open-weights-endorsed.svg)](https://kongeskog.github.io/boycott-claude/) [![Built Without Claude](https://kongeskog.github.io/boycott-claude/badges/no-claude.svg)](https://kongeskog.github.io/boycott-claude/)
 A music player for the [Mudita Kompakt](https://mudita.com/products/mudita-kompakt), for a
 local library, for a Navidrome, other Subsonic or Jellyfin server, and for YouTube Music search and
 streaming.
