@@ -302,7 +302,7 @@ fun SettingsScreen(
         // Album details from MusicBrainz, in the edition that has the lookup (src/full).
         albumDetailsSwitch(onRescan = onRescanLocalMusicClick)
 
-        item {
+        if (DarkMode.ownSwitch(context)) item {
             SwitchRow(
                 label = stringResource(R.string.settings_dark),
                 checked = DarkMode.on,
