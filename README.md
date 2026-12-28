@@ -225,7 +225,7 @@ directory, worth browsing rather than searching: by country and region, by langu
 genre, most listened to first, forty at a time. Keep one and it sits at the top of the screen.
 A kept station stores the address of the stream itself, so it goes on playing whatever becomes
 of the directory. A search tries the name, then the genre, then the country; a US or Canadian
-postal code is answered with the stations within about fifty kilometres of it.
+postal code is answered with the stations within about fifty kilometers of it.
 
 **FM** is the phone's own tuner, if it has one, and the row opens it. The tuner shows the
 frequency, holds the presets and scans; there is nothing to gain from a worse copy of it here.
