@@ -1,5 +1,8 @@
 package com.wanderwildwood.jimeikin.ui
 
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -70,9 +73,17 @@ private fun CollectionLine(
     /** A tick box in front, for a list that picks; null leaves the row plain. */
     checked: Boolean? = null,
 ) {
-    Column(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(bottom = 8.dp)) {
+    // With a tick box the row is the box, so a screen reader says what is being ticked.
+    val press = if (checked == null) {
+        Modifier.clickable(onClick = onClick)
+    } else {
+        Modifier.toggleable(value = checked, role = Role.Checkbox, onValueChange = { onClick() })
+    }
+    Column(modifier = Modifier.fillMaxWidth().then(press).padding(bottom = 8.dp)) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            if (checked != null) CheckboxMMD(checked = checked, onCheckedChange = { onClick() })
+            if (checked != null) {
+                CheckboxMMD(checked = checked, onCheckedChange = null, modifier = Modifier.minimumInteractiveComponentSize())
+            }
             Column(modifier = Modifier.weight(1f).padding(start = if (checked != null) 12.dp else 0.dp)) {
                 TextMMD(
                     text = title,

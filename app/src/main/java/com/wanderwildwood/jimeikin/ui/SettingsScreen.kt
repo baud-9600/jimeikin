@@ -1,5 +1,8 @@
 package com.wanderwildwood.jimeikin.ui
 
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
 import com.wanderwildwood.jimeikin.lockscreen.LockScreenControls
 import com.wanderwildwood.jimeikin.lockscreen.SystemLockPlayer
 import com.wanderwildwood.jimeikin.playback.DuraSpeed
@@ -615,7 +618,8 @@ internal fun SwitchRow(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-            .clickable { onCheckedChange(!checked) }
+            // One thing to a screen reader: the row is the switch, with its name and state.
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -624,7 +628,7 @@ internal fun SwitchRow(
             if (note != null) TextMMD(text = note, style = MaterialTheme.typography.bodySmall)
         }
         Spacer(Modifier.width(16.dp))
-        SwitchMMD(checked = checked, onCheckedChange = onCheckedChange)
+        SwitchMMD(checked = checked, onCheckedChange = null, modifier = Modifier.minimumInteractiveComponentSize())
     }
 }
 
