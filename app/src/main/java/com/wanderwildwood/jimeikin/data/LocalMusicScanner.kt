@@ -45,6 +45,8 @@ data class ScannedPlaylistFile(
 data class ScannedLocalAudio(
     val song: SongEntity,
     val albumArtist: String?,
+    /** Named like music but not music; see [isNotMusic]. Left out of the library. */
+    val notMusic: Boolean = false,
 )
 
 object LocalMusicScanner {
@@ -291,7 +293,13 @@ object LocalMusicScanner {
                 existing.localLastModifiedMillis == candidate.lastModified &&
                 existing.localFileSizeBytes == candidate.fileSize
             ) {
-                result.add(ScannedLocalAudio(existing, null))
+                // One indexed before such files were left out has no length; it is looked at again.
+                if (existing.durationMillis != null || !isNotMusicFile(context, candidate.uri)) {
+                    result.add(ScannedLocalAudio(existing, null))
+                } else {
+                    // Not there for a playlist file to name, either.
+                    relativePathBySongId.remove(candidate.uri.toString())
+                }
                 processed++
                 maybeReportProgress()
                 continue
@@ -307,7 +315,11 @@ object LocalMusicScanner {
                 folderAlbum = folderAlbumOf(candidate.relativePath),
             )
 
-            result.add(scanned)
+            if (scanned.notMusic) {
+                relativePathBySongId.remove(candidate.uri.toString())
+            } else {
+                result.add(scanned)
+            }
 
             processed++
             maybeReportProgress()
@@ -391,7 +403,8 @@ object LocalMusicScanner {
             localFileSizeBytes = fileSize,
         )
 
-        return ScannedLocalAudio(song, explicitAlbumArtist)
+        val notMusic = meta.doubtful && isNotMusicFile(context, uri)
+        return ScannedLocalAudio(song, explicitAlbumArtist, notMusic)
     }
 
     private data class LocalMetadata(
@@ -403,6 +416,8 @@ object LocalMusicScanner {
         val trackNumber: Int?,
         val durationMillis: Long?,
         val year: Int?,
+        /** The tag reader found no sound or no length, so the file is opened to see. */
+        val doubtful: Boolean = false,
     )
 
     private fun extractMetadata(context: Context, uri: Uri, name: String): LocalMetadata {
@@ -432,9 +447,11 @@ object LocalMusicScanner {
                 trackNumber = trackStr?.substringBefore('/')?.trim()?.toIntOrNull(),
                 durationMillis = durationStr?.toLongOrNull(),
                 year = yearStr?.take(4)?.trim()?.toIntOrNull(),
+                doubtful = durationStr == null ||
+                    retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_HAS_AUDIO) != "yes",
             )
         } catch (_: Exception) {
-            LocalMetadata(null, null, null, null, null, null, null, null)
+            LocalMetadata(null, null, null, null, null, null, null, null, doubtful = true)
         } finally {
             try {
                 retriever.release()
