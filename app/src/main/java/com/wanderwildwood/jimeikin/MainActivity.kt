@@ -2761,7 +2761,7 @@ fun CalmMusic(
                         },
                         results = searchResults,
                         notice = linkNotice,
-                        fieldEmpty = searchQuery.isBlank(),
+                        searched = searchedQuery.isNotBlank() && searchedQuery == searchQuery.trim(),
                         onPlaySongClick = { song: SongUiModel ->
                             // Plays on down the list, through whatever songs follow it.
                             val songs = searchResults.filterIsInstance<SearchResult.Song>().map { it.song }

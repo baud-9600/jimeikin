@@ -53,7 +53,8 @@ fun SearchScreen(
     results: List<SearchResult>,
     /** A plain line in place of results: a link that could not be read, or cannot be played here. */
     notice: String? = null,
-    fieldEmpty: Boolean = false,
+    /** Whether what the field says has been searched for: until then nothing is said to be missing. */
+    searched: Boolean = true,
     onPlaySongClick: (SongUiModel) -> Unit,
     onAlbumClick: (AlbumUiModel) -> Unit,
     onLibraryArtistClick: (ArtistUiModel) -> Unit,
@@ -137,7 +138,7 @@ fun SearchScreen(
                 }
             }
 
-            if (!fieldEmpty && !isSearching && errorMessage == null && notice == null && results.isEmpty()) {
+            if (searched && !isSearching && errorMessage == null && notice == null && results.isEmpty()) {
                 item {
                     TextMMD(text = stringResource(R.string.library_search_nothing))
                 }
