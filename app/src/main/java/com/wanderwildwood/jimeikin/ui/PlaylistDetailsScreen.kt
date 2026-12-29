@@ -1,5 +1,6 @@
 package com.wanderwildwood.jimeikin.ui
 
+import androidx.compose.ui.text.style.TextAlign
 import kotlinx.coroutines.CancellationException
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -136,7 +137,7 @@ fun PlaylistDetailsScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
                 ) {
-                    TextMMD(text = stringResource(R.string.player_playlist_loading))
+                    TextMMD(text = stringResource(R.string.player_playlist_loading), modifier = Modifier.padding(horizontal = 16.dp), textAlign = TextAlign.Center)
                 }
             }
 
@@ -145,7 +146,7 @@ fun PlaylistDetailsScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
                 ) {
-                    TextMMD(text = errorMessage!!)
+                    TextMMD(text = errorMessage!!, modifier = Modifier.padding(horizontal = 16.dp), textAlign = TextAlign.Center)
                 }
             }
 

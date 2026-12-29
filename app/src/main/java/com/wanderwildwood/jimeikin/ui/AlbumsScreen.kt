@@ -1,5 +1,6 @@
 package com.wanderwildwood.jimeikin.ui
 
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -84,7 +85,7 @@ fun AlbumsScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
                 ) {
-                    TextMMD(text = stringResource(R.string.library_albums_loading))
+                    TextMMD(text = stringResource(R.string.library_albums_loading), modifier = Modifier.padding(horizontal = 16.dp), textAlign = TextAlign.Center)
                 }
             }
 
@@ -93,7 +94,7 @@ fun AlbumsScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
                 ) {
-                    TextMMD(text = stringResource(R.string.library_albums_error))
+                    TextMMD(text = stringResource(R.string.library_albums_error), modifier = Modifier.padding(horizontal = 16.dp), textAlign = TextAlign.Center)
                 }
             }
 
@@ -102,7 +103,7 @@ fun AlbumsScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
                 ) {
-                    TextMMD(text = stringResource(R.string.library_sync_in_progress))
+                    TextMMD(text = stringResource(R.string.library_sync_in_progress), modifier = Modifier.padding(horizontal = 16.dp), textAlign = TextAlign.Center)
                 }
             }
 
@@ -129,7 +130,7 @@ fun AlbumsScreen(
                             onOpenMusicServerClick = onOpenMusicServerClick,
                         )
                     } else {
-                        TextMMD(text = stringResource(R.string.library_albums_no_album_info))
+                        TextMMD(text = stringResource(R.string.library_albums_no_album_info), modifier = Modifier.padding(horizontal = 16.dp), textAlign = TextAlign.Center)
                     }
                 }
             }

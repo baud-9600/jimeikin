@@ -1,5 +1,6 @@
 package com.wanderwildwood.jimeikin.ui
 
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -92,7 +93,7 @@ fun SongsScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
                 ) {
-                    TextMMD(text = stringResource(R.string.library_songs_loading))
+                    TextMMD(text = stringResource(R.string.library_songs_loading), modifier = Modifier.padding(horizontal = 16.dp), textAlign = TextAlign.Center)
                 }
             }
 
@@ -108,7 +109,7 @@ fun SongsScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
                 ) {
-                    TextMMD(text = stringResource(R.string.library_songs_error))
+                    TextMMD(text = stringResource(R.string.library_songs_error), modifier = Modifier.padding(horizontal = 16.dp), textAlign = TextAlign.Center)
                 }
             }
 
@@ -117,7 +118,7 @@ fun SongsScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
                 ) {
-                    TextMMD(text = stringResource(R.string.library_sync_in_progress))
+                    TextMMD(text = stringResource(R.string.library_sync_in_progress), modifier = Modifier.padding(horizontal = 16.dp), textAlign = TextAlign.Center)
                 }
             }
 

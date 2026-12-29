@@ -1,5 +1,6 @@
 package com.wanderwildwood.jimeikin.ui
 
+import androidx.compose.ui.text.style.TextAlign
 import com.wanderwildwood.jimeikin.data.ArtistNames
 import com.mudita.mmd.components.text_field.TextFieldMMD
 import androidx.compose.material3.IconButton
@@ -88,7 +89,7 @@ fun PlaylistAddSongsScreen(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center,
             ) {
-                TextMMD(text = stringResource(R.string.player_add_songs_empty))
+                TextMMD(text = stringResource(R.string.player_add_songs_empty), modifier = Modifier.padding(horizontal = 16.dp), textAlign = TextAlign.Center)
             }
 
             shown.isEmpty() -> TextMMD(

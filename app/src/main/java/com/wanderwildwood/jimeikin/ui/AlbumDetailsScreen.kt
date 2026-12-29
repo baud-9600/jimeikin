@@ -1,5 +1,6 @@
 package com.wanderwildwood.jimeikin.ui
 
+import androidx.compose.ui.text.style.TextAlign
 import kotlinx.coroutines.CancellationException
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
@@ -105,7 +106,7 @@ fun AlbumDetailsScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
                 ) {
-                    TextMMD(text = stringResource(R.string.library_album_loading))
+                    TextMMD(text = stringResource(R.string.library_album_loading), modifier = Modifier.padding(horizontal = 16.dp), textAlign = TextAlign.Center)
                 }
             }
 
@@ -114,7 +115,7 @@ fun AlbumDetailsScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
                 ) {
-                    TextMMD(text = errorMessage!!)
+                    TextMMD(text = errorMessage!!, modifier = Modifier.padding(horizontal = 16.dp), textAlign = TextAlign.Center)
                 }
             }
 
@@ -123,7 +124,7 @@ fun AlbumDetailsScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
                 ) {
-                    TextMMD(text = stringResource(R.string.library_album_no_songs))
+                    TextMMD(text = stringResource(R.string.library_album_no_songs), modifier = Modifier.padding(horizontal = 16.dp), textAlign = TextAlign.Center)
                 }
             }
 

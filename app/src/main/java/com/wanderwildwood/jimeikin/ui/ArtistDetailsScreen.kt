@@ -1,5 +1,6 @@
 package com.wanderwildwood.jimeikin.ui
 
+import androidx.compose.ui.text.style.TextAlign
 import kotlinx.coroutines.CancellationException
 import androidx.compose.material3.MaterialTheme
 import com.wanderwildwood.jimeikin.data.ArtistNames
@@ -130,7 +131,7 @@ fun ArtistDetailsScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
                 ) {
-                    TextMMD(text = stringResource(R.string.library_artist_loading))
+                    TextMMD(text = stringResource(R.string.library_artist_loading), modifier = Modifier.padding(horizontal = 16.dp), textAlign = TextAlign.Center)
                 }
             }
 
@@ -140,8 +141,8 @@ fun ArtistDetailsScreen(
                     contentAlignment = Alignment.Center,
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        TextMMD(text = stringResource(R.string.library_artist_error))
-                        TextMMD(text = errorMessage!!)
+                        TextMMD(text = stringResource(R.string.library_artist_error), modifier = Modifier.padding(horizontal = 16.dp), textAlign = TextAlign.Center)
+                        TextMMD(text = errorMessage!!, modifier = Modifier.padding(horizontal = 16.dp), textAlign = TextAlign.Center)
                     }
                 }
             }
@@ -151,7 +152,7 @@ fun ArtistDetailsScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
                 ) {
-                    TextMMD(text = stringResource(R.string.library_artist_no_content))
+                    TextMMD(text = stringResource(R.string.library_artist_no_content), modifier = Modifier.padding(horizontal = 16.dp), textAlign = TextAlign.Center)
                 }
             }
 

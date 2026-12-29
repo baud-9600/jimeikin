@@ -537,7 +537,7 @@ private fun ChannelList(
 ) {
     if (channels.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            TextMMD(stringResource(R.string.player_radio_no_stations_here), style = MaterialTheme.typography.titleSmall)
+            TextMMD(stringResource(R.string.player_radio_no_stations_here), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(horizontal = 16.dp), textAlign = TextAlign.Center)
         }
         return
     }
