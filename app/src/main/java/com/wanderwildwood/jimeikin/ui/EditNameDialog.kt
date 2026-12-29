@@ -1,5 +1,8 @@
 package com.wanderwildwood.jimeikin.ui
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -124,32 +127,35 @@ fun EditNameDialog(
             fontWeight = FontWeight.Bold,
         )
         Spacer(Modifier.height(12.dp))
-        TextFieldMMD(
-            modifier = Modifier.fillMaxWidth().focusRequester(nameFocus),
-            value = nameField,
-            onValueChange = { nameField = it },
-            label = { TextMMD(text = stringResource(R.string.edit_name_name)) },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(imeAction = if (artist != null) ImeAction.Next else ImeAction.Done),
-            keyboardActions = KeyboardActions(
-                onNext = { artistFocus.requestFocus() },
-                onDone = { onSave(nameField, artistField) },
-            ),
-        )
-        if (artist != null) {
-            Spacer(Modifier.height(12.dp))
+        // The fields scroll where the keyboard leaves too little room, so Save stays in reach.
+        Column(modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
             TextFieldMMD(
-                modifier = Modifier.fillMaxWidth().focusRequester(artistFocus),
-                value = artistField,
-                onValueChange = { artistField = it },
-                label = { TextMMD(text = stringResource(R.string.edit_details_album_artist)) },
+                modifier = Modifier.fillMaxWidth().focusRequester(nameFocus),
+                value = nameField,
+                onValueChange = { nameField = it },
+                label = { TextMMD(text = stringResource(R.string.edit_name_name)) },
                 singleLine = true,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { onSave(nameField, artistField) }),
+                keyboardOptions = KeyboardOptions(imeAction = if (artist != null) ImeAction.Next else ImeAction.Done),
+                keyboardActions = KeyboardActions(
+                    onNext = { artistFocus.requestFocus() },
+                    onDone = { onSave(nameField, artistField) },
+                ),
             )
+            if (artist != null) {
+                Spacer(Modifier.height(12.dp))
+                TextFieldMMD(
+                    modifier = Modifier.fillMaxWidth().focusRequester(artistFocus),
+                    value = artistField,
+                    onValueChange = { artistField = it },
+                    label = { TextMMD(text = stringResource(R.string.edit_details_album_artist)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { onSave(nameField, artistField) }),
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            TextMMD(text = stringResource(R.string.edit_name_note), style = MaterialTheme.typography.labelSmall)
         }
-        Spacer(Modifier.height(8.dp))
-        TextMMD(text = stringResource(R.string.edit_name_note), style = MaterialTheme.typography.labelSmall)
         Spacer(Modifier.height(18.dp))
         Row(modifier = Modifier.fillMaxWidth()) {
             OutlinedButtonMMD(onClick = onDismiss, modifier = Modifier.weight(1f)) {

@@ -77,7 +77,8 @@ fun MusicServerScreen(
         }
     }
 
-    // Forget sits at the foot of the screen when everything fits, and the page scrolls
+    // Connect, and the answer to it, stay at the foot above the keyboard; the rest scrolls.
+    // Forget sits at the foot of that when everything fits, and the page scrolls
     // when it does not - a long status line once pushed it off the bottom entirely.
     // The minimum height is what lets the spacer above it still push it down.
     // The keyboard takes the foot of the screen: imePadding gives the page that room back, so the
@@ -87,102 +88,126 @@ fun MusicServerScreen(
     val userField = remember { FocusRequester() }
     val passwordField = remember { FocusRequester() }
     val focus = LocalFocusManager.current
-    BoxWithConstraints(modifier = Modifier.fillMaxSize().imePadding()) {
-        Column(
-            modifier = Modifier
-                .verticalScroll(rememberScrollState())
-                .heightIn(min = maxHeight)
-                .fillMaxWidth()
-                .padding(16.dp),
-        ) {
-            // A tap steps to the other kind, the value shown under the name as on Settings.
+    // A Jellyfin login kept from before is used again when the password is left empty and the
+    // address and name are the ones it was made for: the password is not kept, so the field is
+    // empty every time this screen opens.
+    val kept = config?.takeIf {
+        kind == ServerKind.JELLYFIN && password.isEmpty() && it.kind == ServerKind.JELLYFIN &&
+            it.baseUrl.trim() == address.trim() && it.user.trim() == user.trim()
+    }
+    val entered = kept ?: SubsonicConfig(address, user, password, kind)
+    Column(modifier = Modifier.fillMaxSize().imePadding()) {
+        BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
             Column(
                 modifier = Modifier
+                    .verticalScroll(rememberScrollState())
+                    .heightIn(min = maxHeight)
                     .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .clickable(enabled = !isBusy) {
-                        kind = if (kind == ServerKind.SUBSONIC) ServerKind.JELLYFIN else ServerKind.SUBSONIC
-                        // A password typed or kept for one kind is not sent to the other.
-                        password = ""
-                    }
-                    .padding(vertical = 8.dp),
+                    .padding(16.dp),
             ) {
-                TextMMD(text = stringResource(R.string.library_server_kind), style = MaterialTheme.typography.titleSmall)
+                // A tap steps to the other kind, the value shown under the name as on Settings.
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .clickable(enabled = !isBusy) {
+                            kind = if (kind == ServerKind.SUBSONIC) ServerKind.JELLYFIN else ServerKind.SUBSONIC
+                            // A password typed or kept for one kind is not sent to the other.
+                            password = ""
+                        }
+                        .padding(vertical = 8.dp),
+                ) {
+                    TextMMD(text = stringResource(R.string.library_server_kind), style = MaterialTheme.typography.titleSmall)
+                    TextMMD(
+                        text = stringResource(
+                            if (kind == ServerKind.JELLYFIN) R.string.library_server_kind_jellyfin
+                            else R.string.library_server_kind_subsonic,
+                        ),
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                TextFieldMMD(
+                    modifier = Modifier.fillMaxWidth().focusRequester(addressField),
+                    value = address,
+                    onValueChange = { address = it },
+                    label = { TextMMD(text = stringResource(R.string.library_server_address)) },
+                    placeholder = {
+                        TextMMD(text = if (kind == ServerKind.JELLYFIN) "jellyfin.example.org" else "music.example.org")
+                    },
+                    singleLine = true,
+                    readOnly = isBusy,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false, imeAction = ImeAction.Next),
+                    keyboardActions = KeyboardActions(onNext = { userField.requestFocus() }),
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
                 TextMMD(
                     text = stringResource(
-                        if (kind == ServerKind.JELLYFIN) R.string.library_server_kind_jellyfin
-                        else R.string.library_server_kind_subsonic,
+                        if (com.wanderwildwood.jimeikin.data.PlainHttp.onOpenNetwork(address)) R.string.library_server_plain_http
+                        else R.string.library_server_address_note,
                     ),
                     style = MaterialTheme.typography.labelSmall,
                 )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                TextFieldMMD(
+                    modifier = Modifier.fillMaxWidth().focusRequester(userField),
+                    value = user,
+                    onValueChange = { user = it },
+                    label = { TextMMD(text = stringResource(R.string.library_server_username)) },
+                    singleLine = true,
+                    readOnly = isBusy,
+                    keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Next),
+                    keyboardActions = KeyboardActions(onNext = { passwordField.requestFocus() }),
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                TextFieldMMD(
+                    modifier = Modifier.fillMaxWidth().focusRequester(passwordField),
+                    value = password,
+                    onValueChange = { password = it },
+                    label = { TextMMD(text = stringResource(R.string.library_server_password)) },
+                    singleLine = true,
+                    readOnly = isBusy,
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false, imeAction = ImeAction.Done),
+                    // Done is Connect; the keyboard goes, so the answer under the button shows.
+                    keyboardActions = KeyboardActions(onDone = {
+                        focus.clearFocus()
+                        if (entered.isComplete && !isBusy) onConnectClick(entered)
+                    }),
+                )
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                TextMMD(
+                    text = stringResource(
+                        when {
+                            kind == ServerKind.JELLYFIN -> R.string.library_server_password_note_jellyfin
+                            sendsPassword -> R.string.library_server_password_note_sent
+                            else -> R.string.library_server_password_note
+                        },
+                    ),
+                    style = MaterialTheme.typography.labelSmall,
+                )
+
+                if (config != null) {
+                    Spacer(modifier = Modifier.weight(1f))
+                    ForgetServerRow(onForget = onForgetClick)
+                }
             }
+        }
 
-            Spacer(modifier = Modifier.height(12.dp))
-
-            TextFieldMMD(
-                modifier = Modifier.fillMaxWidth().focusRequester(addressField),
-                value = address,
-                onValueChange = { address = it },
-                label = { TextMMD(text = stringResource(R.string.library_server_address)) },
-                placeholder = {
-                    TextMMD(text = if (kind == ServerKind.JELLYFIN) "jellyfin.example.org" else "music.example.org")
-                },
-                singleLine = true,
-                readOnly = isBusy,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false, imeAction = ImeAction.Next),
-                keyboardActions = KeyboardActions(onNext = { userField.requestFocus() }),
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-            TextMMD(
-                text = stringResource(
-                    if (com.wanderwildwood.jimeikin.data.PlainHttp.onOpenNetwork(address)) R.string.library_server_plain_http
-                    else R.string.library_server_address_note,
-                ),
-                style = MaterialTheme.typography.labelSmall,
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            TextFieldMMD(
-                modifier = Modifier.fillMaxWidth().focusRequester(userField),
-                value = user,
-                onValueChange = { user = it },
-                label = { TextMMD(text = stringResource(R.string.library_server_username)) },
-                singleLine = true,
-                readOnly = isBusy,
-                keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Next),
-                keyboardActions = KeyboardActions(onNext = { passwordField.requestFocus() }),
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // A Jellyfin login kept from before is used again when the password is left empty
-            // and the address and name are the ones it was made for: the password is not kept,
-            // so the field is empty every time this screen opens.
-            val kept = config?.takeIf {
-                kind == ServerKind.JELLYFIN && password.isEmpty() && it.kind == ServerKind.JELLYFIN &&
-                    it.baseUrl.trim() == address.trim() && it.user.trim() == user.trim()
+        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+            if (statusMessage != null) {
+                TextMMD(text = statusMessage, style = MaterialTheme.typography.labelSmall)
+                Spacer(modifier = Modifier.height(8.dp))
             }
-            val entered = kept ?: SubsonicConfig(address, user, password, kind)
-            TextFieldMMD(
-                modifier = Modifier.fillMaxWidth().focusRequester(passwordField),
-                value = password,
-                onValueChange = { password = it },
-                label = { TextMMD(text = stringResource(R.string.library_server_password)) },
-                singleLine = true,
-                readOnly = isBusy,
-                visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false, imeAction = ImeAction.Done),
-                // Done is Connect; the keyboard goes, so the answer under the button shows.
-                keyboardActions = KeyboardActions(onDone = {
-                    focus.clearFocus()
-                    if (entered.isComplete && !isBusy) onConnectClick(entered)
-                }),
-            )
-
-            Spacer(modifier = Modifier.height(20.dp))
-
             ButtonMMD(
                 onClick = { if (entered.isComplete && !isBusy) onConnectClick(entered) },
                 modifier = Modifier.fillMaxWidth(),
@@ -191,29 +216,6 @@ fun MusicServerScreen(
                     text = if (config == null) stringResource(R.string.library_server_connect) else stringResource(R.string.library_server_connect_again),
                     style = MaterialTheme.typography.titleSmall,
                 )
-            }
-
-            if (statusMessage != null) {
-                Spacer(modifier = Modifier.height(16.dp))
-                TextMMD(text = statusMessage, style = MaterialTheme.typography.labelSmall)
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            TextMMD(
-                text = stringResource(
-                    when {
-                        kind == ServerKind.JELLYFIN -> R.string.library_server_password_note_jellyfin
-                        sendsPassword -> R.string.library_server_password_note_sent
-                        else -> R.string.library_server_password_note
-                    },
-                ),
-                style = MaterialTheme.typography.labelSmall,
-            )
-
-            if (config != null) {
-                Spacer(modifier = Modifier.weight(1f))
-                ForgetServerRow(onForget = onForgetClick)
             }
         }
     }

@@ -1,5 +1,8 @@
 package com.wanderwildwood.jimeikin.ui
 
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import android.content.Context
 import android.content.Intent
 import androidx.activity.compose.BackHandler
@@ -910,7 +913,7 @@ private fun RenameFolderPage(folder: String, onRename: (String) -> Unit) {
     var name by remember { mutableStateOf(folder) }
     val focus = LocalFocusManager.current
     val done = { name.trim().takeIf { it.isNotEmpty() }?.let { focus.clearFocus(); onRename(it) } }
-    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+    Column(modifier = Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
         TextFieldMMD(
             modifier = Modifier.fillMaxWidth(),
             value = name,
@@ -965,6 +968,8 @@ private fun AddByAddress(onKept: (name: String, streamUrl: String) -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .imePadding()
+            .verticalScroll(rememberScrollState())
             .padding(16.dp),
     ) {
         TextFieldMMD(

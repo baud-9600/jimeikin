@@ -82,39 +82,41 @@ fun EditDetailsScreen(
     val hasChanges = fields != TagEditor.Fields()
     val trackIsValid = track.isBlank() || track.trim().toIntOrNull()?.let { it > 0 } == true
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .imePadding()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-    ) {
-        if (isAlbum) {
-            TextMMD(
-                text = stringResource(R.string.edit_details_album_note, songCount),
-                style = MaterialTheme.typography.labelSmall,
-            )
-            Spacer(Modifier.height(12.dp))
-        } else {
-            Field(title, { title = it }, R.string.edit_details_title, !isSaving)
-            Field(artist, { artist = it }, R.string.edit_details_artist, !isSaving)
-        }
-        Field(album, { album = it }, R.string.edit_details_album, !isSaving)
-        Field(albumArtist, { albumArtist = it }, R.string.edit_details_album_artist, !isSaving)
-        if (!isAlbum) {
-            Field(track, { track = it }, R.string.edit_details_track, !isSaving, numeric = true)
+    // Cancel and Save stay at the foot, above the keyboard; the fields scroll over them.
+    Column(modifier = Modifier.fillMaxSize().imePadding()) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(start = 16.dp, top = 16.dp, end = 16.dp),
+        ) {
+            if (isAlbum) {
+                TextMMD(
+                    text = stringResource(R.string.edit_details_album_note, songCount),
+                    style = MaterialTheme.typography.labelSmall,
+                )
+                Spacer(Modifier.height(12.dp))
+            } else {
+                Field(title, { title = it }, R.string.edit_details_title, !isSaving)
+                Field(artist, { artist = it }, R.string.edit_details_artist, !isSaving)
+            }
+            Field(album, { album = it }, R.string.edit_details_album, !isSaving)
+            Field(albumArtist, { albumArtist = it }, R.string.edit_details_album_artist, !isSaving)
+            if (!isAlbum) {
+                Field(track, { track = it }, R.string.edit_details_track, !isSaving, numeric = true)
+            }
+
+            if (progressText != null) {
+                TextMMD(text = progressText, style = MaterialTheme.typography.labelSmall)
+                Spacer(Modifier.height(12.dp))
+            }
+            if (errorText != null) {
+                TextMMD(text = errorText, style = MaterialTheme.typography.labelSmall)
+                Spacer(Modifier.height(12.dp))
+            }
         }
 
-        if (progressText != null) {
-            TextMMD(text = progressText, style = MaterialTheme.typography.labelSmall)
-            Spacer(Modifier.height(12.dp))
-        }
-        if (errorText != null) {
-            TextMMD(text = errorText, style = MaterialTheme.typography.labelSmall)
-            Spacer(Modifier.height(12.dp))
-        }
-
-        Row(modifier = Modifier.fillMaxWidth()) {
+        Row(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
             // Drawn at full strength whatever the state: a faded button is a grey smear on the
             // panel. A press that cannot act yet does nothing.
             OutlinedButtonMMD(
