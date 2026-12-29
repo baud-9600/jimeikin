@@ -249,7 +249,7 @@ class SubsonicClient(
             http.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) {
                     return@withContext SubsonicResult.Failure(
-                        resources.getString(R.string.service_subsonic_download_server_answered, response.code),
+                        resources.getString(serverAnswerMessage(response.code)),
                         code = -response.code,
                     )
                 }
@@ -278,6 +278,10 @@ class SubsonicClient(
                 }
                 SubsonicResult.Success(body)
             }
+        } catch (e: org.json.JSONException) {
+            // A web page where the server's answer should be: reached, but not a music server.
+            android.util.Log.w("SubsonicClient", "$method answered something else", e)
+            SubsonicResult.Failure(resources.getString(R.string.service_subsonic_not_a_music_server))
         } catch (e: Exception) {
             android.util.Log.w("SubsonicClient", "$method failed", e)
             SubsonicResult.Failure(resources.getString(R.string.service_subsonic_unreachable))

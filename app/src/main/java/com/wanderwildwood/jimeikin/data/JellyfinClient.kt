@@ -167,7 +167,7 @@ class JellyfinClient(
             }
             if (!response.isSuccessful) {
                 return SubsonicResult.Failure(
-                    resources.getString(R.string.service_subsonic_download_server_answered, response.code),
+                    resources.getString(serverAnswerMessage(response.code)),
                     code = -response.code,
                 )
             }

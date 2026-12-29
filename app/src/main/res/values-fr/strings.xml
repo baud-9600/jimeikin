@@ -666,7 +666,10 @@
     <string name="service_playback_channel_description">Contrôles de lecture de la musique</string>
     <!-- Downloading a song from a music server (SubsonicDownloader) -->
     <string name="service_subsonic_download_no_storage">Il n’y a nulle part sur ce téléphone pour l\'enregistrer.</string>
-    <string name="service_subsonic_download_server_answered">Le serveur a répondu %1$d.</string>
+    <string name="service_server_not_there">Aucun serveur de musique n\'a été trouvé à cette adresse. Vérifiez-la dans Serveur de musique.</string>
+    <string name="service_server_trouble">Le serveur a rencontré un problème. Réessayez plus tard.</string>
+    <string name="service_server_could_not">Le serveur n\'a pas pu le faire. Réessayez plus tard.</string>
+    <string name="service_server_song_gone">Le serveur n\'a plus ce morceau.</string>
     <string name="service_subsonic_download_empty">Le serveur n\'a rien envoyé.</string>
     <string name="service_subsonic_download_not_saved">Le téléchargement n\'a pas pu être enregistré.</string>
     <string name="service_subsonic_download_unfinished">Le téléchargement de cette piste ne s\'est pas achevé.</string>

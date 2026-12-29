@@ -85,7 +85,7 @@ object SubsonicDownloader {
                 ?.serverClient(context.resources)?.signed(song.audioUri) ?: song.audioUri
             if (!fromPlayer) http.newCall(Request.Builder().url(address).build()).execute().use { response ->
                 if (!response.isSuccessful) {
-                    return@withContext SubsonicResult.Failure(context.getString(R.string.service_subsonic_download_server_answered, response.code))
+                    return@withContext SubsonicResult.Failure(context.getString(downloadAnswerMessage(response.code)))
                 }
                 val body = response.body
                     ?: return@withContext SubsonicResult.Failure(context.getString(R.string.service_subsonic_download_empty))

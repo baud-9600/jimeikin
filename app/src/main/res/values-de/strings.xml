@@ -727,7 +727,10 @@
 
     <!-- Downloading a song from a music server (SubsonicDownloader) -->
     <string name="service_subsonic_download_no_storage">Auf diesem Telefon ist kein Platz dafür.</string>
-    <string name="service_subsonic_download_server_answered">Der Server antwortete mit %1$d.</string>
+    <string name="service_server_not_there">Unter dieser Adresse wurde kein Musikserver gefunden. Prüfe sie unter Musikserver.</string>
+    <string name="service_server_trouble">Der Server hatte ein Problem. Versuche es später noch einmal.</string>
+    <string name="service_server_could_not">Der Server konnte das nicht tun. Versuche es später noch einmal.</string>
+    <string name="service_server_song_gone">Der Server hat dieses Lied nicht mehr.</string>
     <string name="service_subsonic_download_empty">Der Server hat nichts gesendet.</string>
     <string name="service_subsonic_download_not_saved">Der Download konnte nicht gespeichert werden.</string>
     <string name="service_subsonic_download_unfinished">Dieser Titel wurde nicht fertig heruntergeladen.</string>
