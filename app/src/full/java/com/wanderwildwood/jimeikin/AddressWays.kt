@@ -73,7 +73,7 @@ class AddressWays(
         internal fun mayPass(e: Throwable?): Boolean {
             val all = generateSequence(e) { it.cause }.take(8).toList()
             if (all.any { it is UnknownHostException }) return false
-            return all.any { it.javaClass.simpleName == "ReCaptchaException" || it.message.orEmpty().let { m -> "not a bot" in m || "429" in m } }
+            return all.any { it.javaClass.simpleName in setOf("ReCaptchaException", "SignInConfirmNotBotException") || it.message.orEmpty().let { m -> "not a bot" in m || "429" in m } }
         }
     }
 }

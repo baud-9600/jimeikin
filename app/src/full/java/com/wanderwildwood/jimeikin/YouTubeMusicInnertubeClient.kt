@@ -165,8 +165,7 @@ internal class YouTubeMusicInnertubeClientImpl(
     /**
      * A visitorData token, harvested from the YouTube home page. Without one
      * the VISIONOS player request answers LOGIN_REQUIRED. Cached because it
-     * stays valid for a long time; refreshed once on a failed player request
-     * before giving up, so an expired token self-heals.
+     * stays valid for a long time; see [audioUrl] for when it is replaced.
      */
     @Volatile
     private var cachedVisitorData: String? = null
@@ -703,21 +702,35 @@ internal class YouTubeMusicInnertubeClientImpl(
 
     private enum class AudioChoice { BEST, PREFER_AAC, AAC_ONLY }
 
+    /**
+     * The address YouTube gives for [videoId], once it has been seen to play.
+     *
+     * About one visitorData token in four gets addresses that are refused for every music
+     * track (29 Dec 2026: 5 of 20 fresh tokens, always the whole token, and ordinary videos
+     * still played). The token is kept while the app runs, so a bad one made every song fail
+     * until a restart. A refused address therefore costs the token its place, and a stale
+     * token, which shows up as LOGIN_REQUIRED, is replaced the same way.
+     */
     private suspend fun audioUrl(videoId: String, choice: AudioChoice): String = withContext(Dispatchers.IO) {
-        val visitorData = visitorData(forceRefresh = false)
-            ?: error("Could not obtain a visitorData token")
+        askWithTokens(
+            token = { bad -> visitorData(insteadOf = bad) },
+            ask = { requestBestAudioUrl(videoId, it, choice) },
+            plays = ::plays,
+        )
+    }
 
-        try {
-            requestBestAudioUrl(videoId, visitorData, choice)
-        } catch (none: NoAacStream) {
-            throw none
-        } catch (first: Exception) {
-            // A stale visitorData shows up as LOGIN_REQUIRED. Harvest a fresh
-            // one and try once more before falling through to the NewPipe tier.
-            val refreshed = visitorData(forceRefresh = true)
-            if (refreshed == null || refreshed == visitorData) throw first
-            requestBestAudioUrl(videoId, refreshed, choice)
+    /** False only when YouTube refuses the whole of [url]; the start alone is served either way. */
+    private fun plays(url: String): Boolean = try {
+        val call = httpClient.newCall(
+            Request.Builder().url(url).header("Range", "bytes=0-").header("User-Agent", YouTubeStreamResolver.NEWPIPE_USER_AGENT).build()
+        )
+        call.execute().use { response ->
+            val refused = response.code == 403
+            call.cancel()
+            !refused
         }
+    } catch (_: java.io.IOException) {
+        true // Not the address's fault as far as anyone can tell; the player will say.
     }
 
     private fun requestBestAudioUrl(videoId: String, visitorData: String, choice: AudioChoice): String {
@@ -811,14 +824,14 @@ internal class YouTubeMusicInnertubeClientImpl(
     }
 
     /**
-     * Returns a visitorData token, harvesting one from the YouTube home page
-     * if there is none cached (or if [forceRefresh] is set).
+     * The visitorData token kept, harvesting one from the YouTube home page when there is none
+     * or when the one kept is [insteadOf]. Songs are looked up side by side: when another has
+     * already replaced the bad token, its new one is used instead of throwing that away too.
      */
-    private fun visitorData(forceRefresh: Boolean): String? {
-        if (!forceRefresh) cachedVisitorData?.let { return it }
-        val fresh = fetchVisitorData()
-        if (fresh != null) cachedVisitorData = fresh
-        return fresh ?: cachedVisitorData
+    @Synchronized
+    private fun visitorData(insteadOf: String?): String? {
+        cachedVisitorData?.let { if (it != insteadOf) return it }
+        return fetchVisitorData()?.also { cachedVisitorData = it }
     }
 
     private fun fetchVisitorData(): String? {
