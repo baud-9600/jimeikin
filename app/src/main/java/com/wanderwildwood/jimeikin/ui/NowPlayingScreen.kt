@@ -184,54 +184,57 @@ fun NowPlayingScreen(
                 }
             }
 
-            IconButton(onClick = onAddToPlaylistClick) {
-                Icon(
-                    imageVector = Icons.PlaylistAdd,
-                    contentDescription = stringResource(R.string.player_add_to_playlist),
-                )
-            }
-
-            IconButton(onClick = onShuffleClick) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            // A live station cannot go in a playlist, and has no queue to shuffle or repeat.
+            if (!isLive) {
+                IconButton(onClick = onAddToPlaylistClick) {
                     Icon(
-                        imageVector = Icons.Shuffle,
-                        contentDescription = stringResource(R.string.player_shuffle_queue),
+                        imageVector = Icons.PlaylistAdd,
+                        contentDescription = stringResource(R.string.player_add_to_playlist),
                     )
-                    if (isShuffleOn) {
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Box(
-                            modifier = Modifier
-                                .size(4.dp)
-                                .background(
-                                    color = MaterialTheme.colorScheme.primary,
-                                    shape = CircleShape,
-                                ),
+                }
+
+                IconButton(onClick = onShuffleClick) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(
+                            imageVector = Icons.Shuffle,
+                            contentDescription = stringResource(R.string.player_shuffle_queue),
                         )
+                        if (isShuffleOn) {
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Box(
+                                modifier = Modifier
+                                    .size(4.dp)
+                                    .background(
+                                        color = MaterialTheme.colorScheme.primary,
+                                        shape = CircleShape,
+                                    ),
+                            )
+                        }
                     }
                 }
-            }
 
-            IconButton(onClick = onRepeatClick) {
-                val (icon, description, isActive) = when (repeatMode) {
-                    RepeatMode.OFF -> Triple(Icons.Repeat, stringResource(R.string.player_repeat_off), false)
-                    RepeatMode.QUEUE -> Triple(Icons.Repeat, stringResource(R.string.player_repeat_queue), true)
-                    RepeatMode.ONE -> Triple(Icons.RepeatOne, stringResource(R.string.player_repeat_current_song), true)
-                }
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = description,
-                    )
-                    if (isActive) {
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Box(
-                            modifier = Modifier
-                                .size(4.dp)
-                                .background(
-                                    color = MaterialTheme.colorScheme.primary,
-                                    shape = CircleShape,
-                                ),
+                IconButton(onClick = onRepeatClick) {
+                    val (icon, description, isActive) = when (repeatMode) {
+                        RepeatMode.OFF -> Triple(Icons.Repeat, stringResource(R.string.player_repeat_off), false)
+                        RepeatMode.QUEUE -> Triple(Icons.Repeat, stringResource(R.string.player_repeat_queue), true)
+                        RepeatMode.ONE -> Triple(Icons.RepeatOne, stringResource(R.string.player_repeat_current_song), true)
+                    }
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = description,
                         )
+                        if (isActive) {
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Box(
+                                modifier = Modifier
+                                    .size(4.dp)
+                                    .background(
+                                        color = MaterialTheme.colorScheme.primary,
+                                        shape = CircleShape,
+                                    ),
+                            )
+                        }
                     }
                 }
             }
