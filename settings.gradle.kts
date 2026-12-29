@@ -11,8 +11,15 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        maven { url = uri("https://mudita.jfrog.io/artifactory/mmd-release") }
-        maven { url = uri("https://jitpack.io") }
+        // Each asked only for its own: when one is down, it cannot stand in the way of the others.
+        maven {
+            url = uri("https://mudita.jfrog.io/artifactory/mmd-release")
+            content { includeGroupByRegex("com\\.mudita.*") }
+        }
+        maven {
+            url = uri("https://jitpack.io")
+            content { includeGroupByRegex("com\\.github.*") }
+        }
     }
 }
 
