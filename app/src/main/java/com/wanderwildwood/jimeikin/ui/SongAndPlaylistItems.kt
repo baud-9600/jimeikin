@@ -1,5 +1,11 @@
 package com.wanderwildwood.jimeikin.ui
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.material3.MaterialTheme
 import com.wanderwildwood.jimeikin.data.ArtistNames
 
@@ -470,6 +476,7 @@ fun SelectablePlaylistItem(
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .semantics { role = Role.Checkbox; toggleableState = ToggleableState(isSelected) }
             .clickable(onClick = toggle)
             .padding(bottom = 8.dp),
     ) {
@@ -482,7 +489,7 @@ fun SelectablePlaylistItem(
                 onCheckedChange = { checked ->
                     onSelectionChange(checked)
                 },
-                modifier = Modifier.padding(0.dp),
+                modifier = Modifier.padding(0.dp).clearAndSetSemantics {},
             )
 
             Column(

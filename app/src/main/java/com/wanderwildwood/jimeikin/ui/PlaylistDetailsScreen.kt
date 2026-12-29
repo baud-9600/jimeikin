@@ -1,7 +1,5 @@
 package com.wanderwildwood.jimeikin.ui
 
-import androidx.compose.ui.text.style.TextAlign
-import kotlinx.coroutines.CancellationException
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,16 +27,24 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.wanderwildwood.jimeikin.CalmMusicViewModel
-import com.wanderwildwood.jimeikin.PlaylistsViewModel
-import com.wanderwildwood.jimeikin.DownloadMarks
-import com.wanderwildwood.jimeikin.R
 import com.mudita.mmd.components.buttons.ButtonMMD
 import com.mudita.mmd.components.checkbox.CheckboxMMD
 import com.mudita.mmd.components.text.TextMMD
+import com.wanderwildwood.jimeikin.CalmMusicViewModel
+import com.wanderwildwood.jimeikin.DownloadMarks
+import com.wanderwildwood.jimeikin.PlaylistsViewModel
+import com.wanderwildwood.jimeikin.R
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 @Composable
@@ -278,6 +284,7 @@ private fun EditablePlaylistSongItem(
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .semantics { role = Role.Checkbox; toggleableState = ToggleableState(isSelected) }
             .clickable(onClick = toggleSelection)
             .padding(bottom = 8.dp),
     ) {
@@ -290,7 +297,7 @@ private fun EditablePlaylistSongItem(
                 onCheckedChange = { checked ->
                     onSelectionChange(checked)
                 },
-                modifier = Modifier.padding(0.dp),
+                modifier = Modifier.padding(0.dp).clearAndSetSemantics {},
             )
 
             Column(
