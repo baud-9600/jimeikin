@@ -1,12 +1,10 @@
 package com.wanderwildwood.jimeikin.ui
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.wanderwildwood.jimeikin.BuildConfig
 import com.wanderwildwood.jimeikin.R
-import com.wanderwildwood.jimeikin.lockscreen.LockScreenService
 
 /**
  * This app's About: only the words and the address. The dialog, its drawers, its one Close button,
@@ -15,18 +13,17 @@ import com.wanderwildwood.jimeikin.lockscreen.LockScreenService
 @Composable
 fun AboutDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
-    // Told only where the controls can show, or are switched on.
-    val lockScreenControls = remember { LockScreenService.offered(context) }
     val data = AboutData(
         title = stringResource(R.string.about_title, BuildConfig.VERSION_NAME),
         sections = listOf(
             AboutSection(null, stringResource(R.string.about_what)),
             AboutSection(
                 stringResource(R.string.about_privacy_heading),
-                listOfNotNull(
+                listOf(
                     stringResource(R.string.about_privacy_phone),
                     stringResource(R.string.about_privacy_online),
-                    if (lockScreenControls) stringResource(R.string.about_privacy_lockscreen) else null,
+                    // Always told: the service is in the app whether or not this phone offers it.
+                    stringResource(R.string.about_privacy_lockscreen),
                     stringResource(R.string.about_privacy_close),
                 ).joinToString("\n\n"),
             ),
