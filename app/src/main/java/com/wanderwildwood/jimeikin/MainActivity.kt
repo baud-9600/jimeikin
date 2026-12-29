@@ -3358,6 +3358,7 @@ fun CalmMusic(
                 },
                 sourceType = song.sourceType,
                 streamResolverLabel = if (song.sourceType == "ONLINE_SEARCH") overlayState.streamResolverLabel else null,
+                quality = com.wanderwildwood.jimeikin.playback.soundQualityOf(localMediaController, song.id),
             )
 
             if (showPlayOn && song.sourceType == "RADIO") {

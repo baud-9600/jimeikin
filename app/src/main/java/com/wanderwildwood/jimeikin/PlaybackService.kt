@@ -314,7 +314,7 @@ class PlaybackService : MediaSessionService() {
             .setPrioritizeTimeOverSizeThresholds(true)
             .build()
 
-        val mediaSourceFactory = DefaultMediaSourceFactory(createDataSourceFactory())
+        val mediaSourceFactory = DefaultMediaSourceFactory(createDataSourceFactory(), com.wanderwildwood.jimeikin.playback.TrueMp3Rate())
 
         val player = ExoPlayer.Builder(this)
             .setMediaSourceFactory(mediaSourceFactory)

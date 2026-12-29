@@ -270,6 +270,8 @@
     <string name="player_streaming">Streaming</string>
     <!-- Now Playing: shown in place of the seek bar for a radio stream -->
     <string name="player_live">Live</string>
+    <!-- What is playing: a sound format, MP3 or AAC, and its rate. -->
+    <string name="player_quality">%1$s · %2$d kbps</string>
     <string name="player_reconnecting">Reconnecting…</string>
     <string name="player_sleep">Sleep</string>
     <string name="player_play_on">Play on</string>

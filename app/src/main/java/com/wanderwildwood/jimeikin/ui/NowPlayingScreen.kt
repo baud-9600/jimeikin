@@ -41,6 +41,7 @@ import androidx.media3.common.Player
 import androidx.media3.ui.PlayerView
 import com.mudita.mmd.components.text.TextMMD
 import com.wanderwildwood.jimeikin.R
+import com.wanderwildwood.jimeikin.playback.SoundQuality
 
 enum class RepeatMode {
     OFF,
@@ -93,6 +94,8 @@ fun NowPlayingScreen(
     onDeleteDownloadClick: () -> Unit = {},
     sourceType: String? = null,
     streamResolverLabel: String? = null,
+    /** The format and rate of what is playing; null shows nothing. */
+    quality: SoundQuality? = null,
 ) {
     Column(
         modifier = Modifier
@@ -408,18 +411,23 @@ fun NowPlayingScreen(
         // nor a pair of clocks. Both would have sat at 0:00 for as long as you listened, which
         // reads as something broken rather than as something live.
         if (isLive) {
-            TextMMD(
-                text = when {
-                    playingOnName != null -> stringResource(R.string.player_live_on, playingOnName)
-                    isReconnecting -> stringResource(R.string.player_reconnecting)
-                    else -> stringResource(R.string.player_live)
-                },
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.bodyLarge,
-                lineHeight = 24.sp,
-                fontWeight = FontWeight.Bold,
-            )
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                TextMMD(
+                    modifier = Modifier.weight(1f),
+                    text = when {
+                        playingOnName != null -> stringResource(R.string.player_live_on, playingOnName)
+                        isReconnecting -> stringResource(R.string.player_reconnecting)
+                        else -> stringResource(R.string.player_live)
+                    },
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.bodyLarge,
+                    lineHeight = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+                // Sent to a speaker, the station is fetched by the speaker and not by this player.
+                if (quality != null && playingOnName == null) Quality(quality)
+            }
 
             Spacer(modifier = Modifier.height(20.dp - (SeekBarHeight - KnobSize) / 2))
         } else {
@@ -434,8 +442,10 @@ fun NowPlayingScreen(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Clock(currentPosition)
+                if (quality != null) Quality(quality)
                 Clock(duration)
             }
         }
@@ -547,6 +557,16 @@ private fun TransportButton(
             )
         }
     }
+}
+
+@Composable
+private fun Quality(quality: SoundQuality) {
+    TextMMD(
+        text = quality.kbps?.let { stringResource(R.string.player_quality, quality.format, it) } ?: quality.format,
+        style = MaterialTheme.typography.labelSmall,
+        maxLines = 1,
+        softWrap = false,
+    )
 }
 
 @Composable
