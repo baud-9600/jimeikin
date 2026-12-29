@@ -54,8 +54,8 @@ android {
         create("store") {
             dimension = "edition"
             applicationIdSuffix = ".k"
-            versionCode = 5
-            versionName = "1.0.4"
+            versionCode = 6
+            versionName = "1.0.5"
             buildConfigField("String", "DOWNLOAD_FOLDER", "\"Music Box K\"")
         }
     }
@@ -215,7 +215,7 @@ dependencies {
     implementation("androidx.media3:media3-session:1.10.1")
     implementation("androidx.media3:media3-ui:1.10.1")
 
-    "fullImplementation"("com.github.TeamNewPipe:NewPipeExtractor:v0.27.1") {
+    "fullImplementation"("com.github.TeamNewPipe:NewPipeExtractor:v0.27.2") {
         exclude(group = "com.google.protobuf")
     }
 

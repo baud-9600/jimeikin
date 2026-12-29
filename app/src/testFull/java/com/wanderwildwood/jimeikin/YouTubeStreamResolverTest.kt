@@ -15,7 +15,7 @@ import org.schabi.newpipe.extractor.stream.DeliveryMethod
  * [AudioStream.Builder] and verify the original-stream narrowing logic
  * without hitting the network.
  *
- * NewPipeExtractor v0.27.1 AudioStream.Builder API (Java setters):
+ * NewPipeExtractor v0.27.2 AudioStream.Builder API (Java setters):
  *   setId(String), setContent(String, boolean), setMediaFormat(MediaFormat),
  *   setDeliveryMethod(DeliveryMethod), setAverageBitrate(int),
  *   setAudioTrackType(AudioTrackType), build()
