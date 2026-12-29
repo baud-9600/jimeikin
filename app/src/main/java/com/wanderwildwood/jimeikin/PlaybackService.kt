@@ -104,8 +104,8 @@ class PlaybackService : MediaSessionService() {
     private var networkCallback: android.net.ConnectivityManager.NetworkCallback? = null
 
     /**
-     * A catalogue song whose address was given and then refused is looked for the other way,
-     * once, and goes on from where it was. Without this the same address was handed out for
+     * A catalogue song whose address was given and then refused is looked for another way,
+     * twice at most, and goes on from where it was. Without this the same address was handed out for
      * half an hour, so pressing play again only failed again.
      */
     private fun lookedForAgain(player: Player, error: PlaybackException): Boolean {
