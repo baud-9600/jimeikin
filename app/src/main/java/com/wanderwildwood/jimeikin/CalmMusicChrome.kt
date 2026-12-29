@@ -2,6 +2,9 @@ package com.wanderwildwood.jimeikin
 
 import com.wanderwildwood.jimeikin.ui.DarkWindow
 import com.wanderwildwood.jimeikin.ui.DottedRule
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
@@ -509,6 +512,7 @@ private fun BarLabel(text: String, bold: Boolean) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CalmMusicBottomBar(
     currentDestination: NavDestination?,
@@ -516,7 +520,8 @@ fun CalmMusicBottomBar(
 ) {
     val navRoutes = remember { navItems.map { it.route } }
 
-    if (currentDestination?.route in navRoutes) {
+    // While typing the bar gives its room to the page: above the keyboard it covered a form's button.
+    if (currentDestination?.route in navRoutes && !WindowInsets.isImeVisible) {
         NavigationBarMMD(
             modifier = Modifier.padding(bottom = 2.dp),
         ) {
