@@ -180,6 +180,7 @@ import androidx.media3.common.Player
 import androidx.media3.datasource.HttpDataSource
 import com.wanderwildwood.jimeikin.data.Collections
 import com.wanderwildwood.jimeikin.playback.PlaybackTrouble
+import com.wanderwildwood.jimeikin.playback.TakenForMachine
 import com.wanderwildwood.jimeikin.playback.Trouble
 import com.wanderwildwood.jimeikin.ui.AddToCollectionSheet
 import com.wanderwildwood.jimeikin.ui.TroubleDialog
@@ -1756,6 +1757,7 @@ fun CalmMusic(
                         online = online,
                         serverSignedIn = signedIn,
                         folderGone = gone,
+                        takenForMachine = generateSequence<Throwable>(error) { it.cause }.take(8).any { it is TakenForMachine },
                     )
                     // The library hides that folder's songs from now on, until it reads again.
                     if (gone && songTree != null && songTree !in FolderReach.unreadable.value &&

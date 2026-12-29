@@ -1720,12 +1720,13 @@ class CalmMusicViewModel(
                 }
 
                 if (isCatalogueSong) {
-                    // Maintain a small prefetch window
+                    // This song and the next two. Five on each side, all at once, was eleven
+                    // askings in a second, and YouTube took the phone for a machine.
                     val currentIndex = state.playbackQueueIndex
                     if (currentIndex != null && currentIndex in queue.indices && currentIndex != lastOnlineQueueIndex) {
                         lastOnlineQueueIndex = currentIndex
                         val windowIds = mutableListOf<String>()
-                        for (offset in -5..5) {
+                        for (offset in 0..2) {
                             val idx = currentIndex + offset
                             if (idx in queue.indices) {
                                 val s = queue[idx]

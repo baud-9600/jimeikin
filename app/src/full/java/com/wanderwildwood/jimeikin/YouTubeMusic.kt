@@ -521,11 +521,7 @@ class YouTubeMusic(private val app: CalmMusic) : OnlineMusic {
     }
 
     override fun resolveStream(id: String): Pair<String, String?> {
-        val now = System.currentTimeMillis()
-        precache.getCachedWithLabel(id, now)?.let { return it }
-        val (resolvedUrl, resolverLabel) = runBlocking(Dispatchers.IO) { precache.find(id, now) }
-        precache.putUrl(id, resolvedUrl, resolverLabel, now)
-        return resolvedUrl to resolverLabel
+        return runBlocking(Dispatchers.IO) { precache.lookUp(id) }
     }
 
     override fun addressRefused(id: String): Boolean = precache.refused(id)

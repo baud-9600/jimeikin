@@ -5,10 +5,15 @@ import androidx.core.net.toUri
 import androidx.media3.common.C
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSpec
+import com.wanderwildwood.jimeikin.playback.TakenForMachine
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Manager responsible for pre-resolving YouTube audio stream URLs via
@@ -68,13 +73,36 @@ class YouTubePrecacheManager(private val app: CalmMusic) {
     }
 
     /** An address to play [videoId] from, and the way it was found. */
-    suspend fun find(videoId: String, now: Long = System.currentTimeMillis()): Pair<String, String> =
+    private suspend fun find(videoId: String, now: Long = System.currentTimeMillis()): Pair<String, String> =
         ways.find(
             videoId,
             now,
             "Innertube" to { app.youTubeInnertubeClient.getBestAudioUrl(it) },
             "NewPipe" to { app.youTubeStreamResolver.getBestAudioUrl(it) },
         )
+
+    private val looking = java.util.concurrent.ConcurrentHashMap<String, Mutex>()
+
+    /**
+     * The address kept for [videoId], or one looked for now. The player and the looking ahead
+     * often want the same song at the same moment: the second waits for the first one's answer.
+     */
+    suspend fun lookUp(videoId: String): Pair<String, String?> =
+        looking.getOrPut(videoId) { Mutex() }.withLock {
+            getCachedWithLabel(videoId)?.let { return@withLock it }
+            try {
+                find(videoId).also { (url, label) -> putUrl(videoId, url, label) }
+            } catch (e: TakenForMachine) {
+                quietUntil = System.currentTimeMillis() + QUIET_MS
+                throw e
+            }
+        }
+
+    /** While YouTube takes the phone for a machine, only a song asked for is looked up. */
+    @Volatile
+    private var quietUntil = 0L
+
+    private var aheadJob: Job? = null
 
     /** The address kept for [videoId] was refused: it is dropped. True when another way is left to try. */
     fun refused(videoId: String, now: Long = System.currentTimeMillis()): Boolean {
@@ -127,24 +155,27 @@ class YouTubePrecacheManager(private val app: CalmMusic) {
         }
     }
 
+    /** Looks these up one after the other. A newer list takes the place of the one before. */
+    @Synchronized
     private fun precache(videoIds: List<String>) {
-        videoIds.forEach { videoId ->
-            scope.launch {
+        aheadJob?.cancel()
+        aheadJob = scope.launch {
+            for (videoId in videoIds) {
+                if (System.currentTimeMillis() < quietUntil) return@launch
+                if (getCachedUrl(videoId) != null) continue
                 try {
-                    val now = System.currentTimeMillis()
-                    if (getCachedUrl(videoId, now) != null) {
-                        return@launch
-                    }
-
-                    val (url, resolverLabel) = find(videoId, now)
-                    putUrl(videoId, url, resolverLabel, now)
-
-                    prefetchBytesIntoCache(videoId, url)
+                    prefetchBytesIntoCache(videoId, lookUp(videoId).first)
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (_: Exception) {
-                    // Ignore prefetch failures; playback will resolve on demand.
+                    // Playback will look for it again when it is asked for.
                 }
             }
         }
+    }
+
+    private companion object {
+        const val QUIET_MS = 10L * 60L * 1000L
     }
 
     @OptIn(UnstableApi::class)

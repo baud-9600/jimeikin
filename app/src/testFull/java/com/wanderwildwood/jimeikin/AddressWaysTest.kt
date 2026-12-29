@@ -7,7 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AddressWaysTest {
-    private val ways = AddressWays(keepMs = 1000, pauseMs = 1)
+    private val ways = AddressWays(keepMs = 1000)
     private var firstFails = false
     private var secondFails = false
 
@@ -64,22 +64,27 @@ class AddressWaysTest {
     }
 
     @Test
-    fun `taken for a machine, every way is asked once more`() = runBlocking {
+    fun `taken for a machine, nothing is asked twice and the reader can be told`() {
         var asked = 0
-        val one: AddressWay = "one" to { asked++; if (asked < 2) error("status LOGIN_REQUIRED: Sign in to confirm you're not a bot") else "one/$it" }
-        val two: AddressWay = "two" to { error("nothing") }
-        assertEquals("one/a" to "one", ways.find("a", 0, one, two))
+        val one: AddressWay = "one" to { asked++; error("status LOGIN_REQUIRED: Sign in to confirm you're not a bot") }
+        val two: AddressWay = "two" to { asked++; error("nothing") }
+        val e = runCatching { runBlocking { ways.find("a", 0, one, two) } }.exceptionOrNull()
+        assertTrue(e is com.wanderwildwood.jimeikin.playback.TakenForMachine)
         assertEquals(2, asked)
     }
 
     @Test
-    fun `a song that is not there is not asked for twice`() {
-        var asked = 0
-        val gone: AddressWay = "one" to { asked++; error("This video is not available") }
-        assertTrue(runCatching { runBlocking { ways.find("a", 0, gone) } }.isFailure)
-        assertEquals(1, asked)
-        val offline: AddressWay = "one" to { asked++; throw IllegalStateException("not a bot", java.net.UnknownHostException("x")) }
-        assertTrue(runCatching { runBlocking { ways.find("a", 0, offline) } }.isFailure)
-        assertEquals(2, asked)
+    fun `taken for a machine one way, the other may still have it`() = runBlocking {
+        val one: AddressWay = "one" to { error("Sign in to confirm you're not a bot") }
+        val two: AddressWay = "two" to { "two/$it" }
+        assertEquals("two/a" to "two", ways.find("a", 0, one, two))
+    }
+
+    @Test
+    fun `no connection is not a doubt`() {
+        val offline: AddressWay = "one" to { throw IllegalStateException("not a bot", java.net.UnknownHostException("x")) }
+        val e = runCatching { runBlocking { ways.find("a", 0, offline) } }.exceptionOrNull()
+        assertFalse(e is com.wanderwildwood.jimeikin.playback.TakenForMachine)
+        assertTrue(e is IllegalStateException)
     }
 }

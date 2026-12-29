@@ -73,6 +73,14 @@ class PlaybackTroubleTest {
     }
 
     @Test
+    fun beingTakenForAMachineIsSaidAsThat() {
+        assertEquals(
+            Trouble.TAKEN_FOR_MACHINE,
+            PlaybackTrouble.fromError(PlaybackException.ERROR_CODE_UNSPECIFIED, null, false, true, false, takenForMachine = true),
+        )
+    }
+
+    @Test
     fun anythingElseSaysSoRatherThanNothing() {
         assertEquals(Trouble.CANT_PLAY, error(PlaybackException.ERROR_CODE_UNSPECIFIED, server = false))
         assertEquals(Trouble.NO_INTERNET, error(PlaybackException.ERROR_CODE_UNSPECIFIED, online = false))

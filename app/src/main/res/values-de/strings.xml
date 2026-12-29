@@ -779,6 +779,8 @@
     <string name="trouble_no_access">Android erlaubt Music Box nicht, die Titel auf dem Telefon zu lesen. Erlaube Musik und Audio in den Berechtigungen von Music Box.</string>
     <string name="trouble_still_loading_title">Wartet noch auf den Start</string>
     <string name="trouble_still_loading">Dieser Titel lädt schon eine Weile, ohne zu starten.</string>
+    <string name="trouble_machine_title">Gerade kommen keine Titel</string>
+    <string name="trouble_machine">Der Musikdienst hält dieses Telefon für einen Roboter und schickt ihm eine Weile keine Titel. Das geht von selbst vorbei. Versuche es in ein paar Minuten noch einmal. Auf dem Telefon gespeicherte Titel spielen weiterhin.</string>
     <string name="trouble_cant_play_title">Dieser Titel kann nicht abgespielt werden</string>
     <string name="trouble_cant_play">Beim Abspielen ist etwas schiefgegangen. Versuche einen anderen Titel oder diesen später noch einmal.</string>
     <string name="trouble_fix_server">Musikserver</string>

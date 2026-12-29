@@ -25,6 +25,7 @@ private fun Trouble.title(): Int = when (this) {
     Trouble.FOLDER_GONE -> R.string.trouble_folder_gone_title
     Trouble.NO_FILE_ACCESS -> R.string.trouble_no_access_title
     Trouble.STILL_LOADING -> R.string.trouble_still_loading_title
+    Trouble.TAKEN_FOR_MACHINE -> R.string.trouble_machine_title
     Trouble.CANT_PLAY -> R.string.trouble_cant_play_title
 }
 
@@ -37,6 +38,7 @@ private fun Trouble.body(): Int = when (this) {
     Trouble.FOLDER_GONE -> R.string.trouble_folder_gone
     Trouble.NO_FILE_ACCESS -> R.string.trouble_no_access
     Trouble.STILL_LOADING -> R.string.trouble_still_loading
+    Trouble.TAKEN_FOR_MACHINE -> R.string.trouble_machine
     Trouble.CANT_PLAY -> R.string.trouble_cant_play
 }
 

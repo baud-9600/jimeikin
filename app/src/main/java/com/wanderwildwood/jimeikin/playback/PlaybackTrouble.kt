@@ -42,9 +42,15 @@ enum class Trouble {
     /** A server song asked to play, and still waiting for the first sound after [STALL_MS]. */
     STILL_LOADING,
 
+    /** The song service takes the phone for a machine, for a while. */
+    TAKEN_FOR_MACHINE,
+
     /** Anything else. Says so, rather than nothing. */
     CANT_PLAY,
 }
+
+/** The song service wants proof that this is not a machine. More asking only prolongs it. */
+class TakenForMachine(cause: Throwable) : RuntimeException(cause.message, cause)
 
 object PlaybackTrouble {
 
@@ -78,7 +84,10 @@ object PlaybackTrouble {
          * error from deep in Android, not "file not found" - that is what the reader is told.
          */
         folderGone: Boolean = false,
+        /** [TakenForMachine] is somewhere among the error's causes. */
+        takenForMachine: Boolean = false,
     ): Trouble {
+        if (takenForMachine) return Trouble.TAKEN_FOR_MACHINE
         if (streamsFromServer && !serverSignedIn) return Trouble.SERVER_SIGNED_OUT
         if (folderGone && !streamsFromServer) return Trouble.FOLDER_GONE
         return when (errorCode) {

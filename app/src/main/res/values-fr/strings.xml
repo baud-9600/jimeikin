@@ -715,6 +715,8 @@
     <string name="trouble_no_access">Android n\'autorise pas Music Box à lire les pistes du téléphone. Autorisez la musique et l\'audio dans les permissions de Music Box.</string>
     <string name="trouble_still_loading_title">Toujours en attente de lecture</string>
     <string name="trouble_still_loading">Cette piste se charge depuis un moment sans démarrer.</string>
+    <string name="trouble_machine_title">Les pistes sont retenues pour le moment</string>
+    <string name="trouble_machine">Le service de musique prend ce téléphone pour un robot et ne lui envoie plus de pistes pendant un moment. Cela passe tout seul. Réessayez dans quelques minutes. Les pistes enregistrées sur le téléphone se lisent toujours.</string>
     <string name="trouble_cant_play_title">Impossible de lire cette piste</string>
     <string name="trouble_cant_play">Un problème est survenu pendant la lecture. Essayez une autre piste, ou celle-ci plus tard.</string>
     <string name="trouble_fix_server">Serveur de musique</string>

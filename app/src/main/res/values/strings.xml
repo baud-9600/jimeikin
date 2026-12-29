@@ -848,6 +848,8 @@
     <string name="trouble_no_access">Android isn\'t letting Music Box read the songs on the phone. Allow music and audio in Music Box\'s permissions.</string>
     <string name="trouble_still_loading_title">Still waiting to play</string>
     <string name="trouble_still_loading">This song has been loading for a while without starting.</string>
+    <string name="trouble_machine_title">Songs are held back for now</string>
+    <string name="trouble_machine">The song service has taken this phone for a robot and is sending no songs to it for a while. This passes by itself. Try again in a few minutes. Songs saved on the phone still play.</string>
     <string name="trouble_cant_play_title">Can\'t play this song</string>
     <string name="trouble_cant_play">Something went wrong playing it. Try another song, or this one again later.</string>
     <string name="trouble_fix_server">Music server</string>

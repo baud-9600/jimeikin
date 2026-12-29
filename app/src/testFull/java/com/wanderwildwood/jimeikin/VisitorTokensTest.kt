@@ -31,6 +31,13 @@ class VisitorTokensTest {
     }
 
     @Test
+    fun `an asking that fails gets one other token and no more`() {
+        val e = runCatching { runBlocking { askWithTokens(token = ::next, ask = { error("not a bot") }, plays = { true }) } }.exceptionOrNull()
+        assertEquals("not a bot", e?.message)
+        assertEquals(2, dropped.size)
+    }
+
+    @Test
     fun `a stale token is replaced too, but not for want of a connection`() {
         runBlocking { askWithTokens(token = ::next, ask = { if (it == "bad") error("LOGIN_REQUIRED") else it }, plays = { true }) }
         assertEquals(2, dropped.size)
