@@ -13,9 +13,9 @@ typealias AddressWay = Pair<String, suspend (String) -> String>
  * YouTube sometimes gives an address and then refuses to play from it. The way that gave it goes
  * last for that song for a while, so asking again is not answered with the same refusal.
  *
- * It also sometimes takes a phone for a machine, for a few minutes. Asking more only prolongs
- * that (29 Dec 2026: new tokens, other ways and waits up to 8 s, none got past it), so it is
- * passed on as [TakenForMachine], for the reader to be told and nothing more to be asked.
+ * It also sometimes takes a phone for a machine, for a few minutes. Asking again did not get
+ * past that (tried 29 Dec 2026: new tokens, other ways, waits up to 8 s), so it is passed on as
+ * [TakenForMachine], for the reader to be told.
  */
 class AddressWays(
     private val keepMs: Long = 30L * 60L * 1000L,

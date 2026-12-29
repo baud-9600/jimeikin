@@ -49,7 +49,7 @@ enum class Trouble {
     CANT_PLAY,
 }
 
-/** The song service wants proof that this is not a machine. More asking only prolongs it. */
+/** The song service wants proof that this is not a machine. It passes by itself. */
 class TakenForMachine(cause: Throwable) : RuntimeException(cause.message, cause)
 
 object PlaybackTrouble {

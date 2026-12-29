@@ -1720,8 +1720,8 @@ class CalmMusicViewModel(
                 }
 
                 if (isCatalogueSong) {
-                    // This song and the next two. Five on each side, all at once, was eleven
-                    // askings in a second, and YouTube took the phone for a machine.
+                    // This song and the next two. Five on each side was up to eleven askings at
+                    // once, more than a listener needs, and it may be why YouTube doubts a phone.
                     val currentIndex = state.playbackQueueIndex
                     if (currentIndex != null && currentIndex in queue.indices && currentIndex != lastOnlineQueueIndex) {
                         lastOnlineQueueIndex = currentIndex
