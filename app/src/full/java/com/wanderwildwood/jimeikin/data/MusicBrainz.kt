@@ -158,7 +158,8 @@ object MusicBrainz {
     /**
      * The album [title] by [artist] as it was released, for a page YouTube lists only [have]
      * songs of; null when it is whole already or is not known here. MusicBrainz is often too
-     * busy to answer at once, so a refusal is tried twice more; then [Unavailable] is thrown.
+     * busy to answer at once, so it is asked up to six times, waiting longer each time; then
+     * [Unavailable] is thrown.
      */
     internal suspend fun wholeAlbum(title: String, artist: String, have: Int): MusicBrainzParse.Release? {
         val search = getPatiently("$BASE/release/?fmt=json&limit=100&query=" + enc(WholeAlbum.query(title, artist)))
@@ -167,11 +168,11 @@ object MusicBrainz {
     }
 
     private suspend fun getPatiently(url: String): String {
-        repeat(2) {
+        repeat(5) { tried ->
             try {
                 return get(url)
             } catch (e: Unavailable) {
-                delay(2_000)
+                delay(2_000L + tried * 1_000L)
             }
         }
         return get(url)
