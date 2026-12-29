@@ -765,8 +765,8 @@ fun CalmMusic(
                 searchAlbums = found.albums
                 searchArtists = found.artists
 
-                val topVideoIds = found.songs.take(5).map { it.id }
-                app.online.precacheSearch(topVideoIds)
+                // Only the first, the likeliest to be picked: the rest were asked about for nothing.
+                app.online.precacheSearch(found.songs.take(1).map { it.id })
             } catch (e: Exception) {
                 if (round != searchRound) return@launch
                 searchError = context.getString(R.string.main_search_error)

@@ -179,7 +179,7 @@ fun AlbumDetailsScreen(
                         items(displaySongs.size) { index ->
                             val song = displaySongs[index]
                             if (song.id in missingIds) {
-                                MissingSongItem(song)
+                                MissingSongItem(song, showDivider = song != displaySongs.lastOrNull())
                                 return@items
                             }
                             SongItem(
@@ -272,38 +272,41 @@ fun AlbumDetailsScreen(
 }
 /** A song of the album that cannot be played: its place, title and length in gray, and no press. */
 @Composable
-private fun MissingSongItem(song: SongUiModel) {
+private fun MissingSongItem(song: SongUiModel, showDivider: Boolean) {
     val gray = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).semantics(mergeDescendants = true) {},
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        TextMMD(
-            text = song.trackNumber?.toString().orEmpty(),
-            style = MaterialTheme.typography.labelSmall,
-            color = gray,
-            modifier = Modifier.width(28.dp),
-            textAlign = TextAlign.Center,
-        )
-        Column(modifier = Modifier.weight(1f)) {
+    Column(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp).semantics(mergeDescendants = true) {},
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             TextMMD(
-                text = song.title,
-                style = MaterialTheme.typography.bodyLarge,
-                color = gray,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            TextMMD(
-                text = listOfNotNull(stringResource(R.string.library_album_song_missing), song.durationText?.takeIf { it.isNotBlank() })
-                    .joinToString(" • "),
+                text = song.trackNumber?.toString().orEmpty(),
                 style = MaterialTheme.typography.labelSmall,
                 color = gray,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.width(28.dp),
+                textAlign = TextAlign.Center,
             )
+            Column(modifier = Modifier.weight(1f)) {
+                TextMMD(
+                    text = song.title,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = gray,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                TextMMD(
+                    text = listOfNotNull(stringResource(R.string.library_album_song_missing), song.durationText?.takeIf { it.isNotBlank() })
+                        .joinToString(" • "),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = gray,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
+        if (showDivider) DottedRule(start = 0.dp)
     }
 }
 
