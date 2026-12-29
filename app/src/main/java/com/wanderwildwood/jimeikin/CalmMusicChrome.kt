@@ -1,5 +1,14 @@
 package com.wanderwildwood.jimeikin
 
+import android.os.Build
+import android.view.ViewTreeObserver
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.wanderwildwood.jimeikin.ui.DarkWindow
 import com.wanderwildwood.jimeikin.ui.DottedRule
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -512,7 +521,26 @@ private fun BarLabel(text: String, bold: Boolean) {
     }
 }
 
+/**
+ * Whether the keyboard is up. Before Android 15 the window itself shrinks for the keyboard and
+ * Compose is never told: its isImeVisible starts as true and stays there. So the window is asked,
+ * at every layout, which a keyboard coming or going always causes there.
+ */
 @OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun keyboardUp(): Boolean {
+    if (Build.VERSION.SDK_INT >= 35) return WindowInsets.isImeVisible
+    val view = LocalView.current
+    fun asked() = ViewCompat.getRootWindowInsets(view)?.isVisible(WindowInsetsCompat.Type.ime()) == true
+    var up by remember(view) { mutableStateOf(asked()) }
+    DisposableEffect(view) {
+        val listener = ViewTreeObserver.OnGlobalLayoutListener { up = asked() }
+        view.viewTreeObserver.addOnGlobalLayoutListener(listener)
+        onDispose { view.viewTreeObserver.removeOnGlobalLayoutListener(listener) }
+    }
+    return up
+}
+
 @Composable
 fun CalmMusicBottomBar(
     currentDestination: NavDestination?,
@@ -521,7 +549,7 @@ fun CalmMusicBottomBar(
     val navRoutes = remember { navItems.map { it.route } }
 
     // While typing the bar gives its room to the page: above the keyboard it covered a form's button.
-    if (currentDestination?.route in navRoutes && !WindowInsets.isImeVisible) {
+    if (currentDestination?.route in navRoutes && !keyboardUp()) {
         NavigationBarMMD(
             modifier = Modifier.padding(bottom = 2.dp),
         ) {
