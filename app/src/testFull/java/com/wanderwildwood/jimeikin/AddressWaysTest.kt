@@ -28,6 +28,7 @@ class AddressWaysTest {
 
     @Test
     fun `a refused address is looked for the second way, for that song only`() {
+        find("a", 0)
         assertTrue(ways.refused("a", 0))
         assertEquals("two/a" to "two", find("a", 10))
         assertEquals("one/b" to "one", find("b", 10))
@@ -35,6 +36,7 @@ class AddressWaysTest {
 
     @Test
     fun `the first way is still there when the second fails`() {
+        find("a", 0)
         ways.refused("a", 0)
         secondFails = true
         assertEquals("one/a" to "one", find("a", 10))
