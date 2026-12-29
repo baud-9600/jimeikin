@@ -109,6 +109,12 @@ interface OnlineMusic {
     /** The address to play a catalogue song from, and what found it. Blocks. */
     fun resolveStream(id: String): Pair<String, String?>
 
+    /**
+     * The address [resolveStream] gave for [id] was refused when it was played, so it is not
+     * given again. True when there is another way to look for one.
+     */
+    fun addressRefused(id: String): Boolean
+
     /** Fetches a catalogue song into [targetDir]; true when it is on the phone. */
     suspend fun download(item: DownloadItem, targetDir: java.io.File, client: OkHttpClient, onProgress: (Float) -> Unit): Boolean
 

@@ -31,6 +31,8 @@ class YouTubePrecacheManager(private val app: CalmMusic) {
 
     private val urlCache = mutableMapOf<String, Entry>()
 
+    private val ways = AddressWays()
+
     private val searchWindowIds = mutableSetOf<String>()
     private val queueWindowIds = mutableSetOf<String>()
 
@@ -63,6 +65,21 @@ class YouTubePrecacheManager(private val app: CalmMusic) {
         synchronized(urlCache) {
             urlCache[videoId] = entry
         }
+    }
+
+    /** An address to play [videoId] from, and the way it was found. */
+    suspend fun find(videoId: String, now: Long = System.currentTimeMillis()): Pair<String, String> =
+        ways.find(
+            videoId,
+            now,
+            "Innertube" to { app.youTubeInnertubeClient.getBestAudioUrl(it) },
+            "NewPipe" to { app.youTubeStreamResolver.getBestAudioUrl(it) },
+        )
+
+    /** The address kept for [videoId] was refused: it is dropped. True when another way is left to try. */
+    fun refused(videoId: String, now: Long = System.currentTimeMillis()): Boolean {
+        synchronized(urlCache) { urlCache.remove(videoId) }
+        return ways.refused(videoId, now)
     }
 
     fun precacheSearchResults(videoIds: List<String>) {
@@ -119,11 +136,7 @@ class YouTubePrecacheManager(private val app: CalmMusic) {
                         return@launch
                     }
 
-                    val (url, resolverLabel) = try {
-                        app.youTubeInnertubeClient.getBestAudioUrl(videoId) to "Innertube"
-                    } catch (_: Exception) {
-                        app.youTubeStreamResolver.getBestAudioUrl(videoId) to "NewPipe"
-                    }
+                    val (url, resolverLabel) = find(videoId, now)
                     putUrl(videoId, url, resolverLabel, now)
 
                     prefetchBytesIntoCache(videoId, url)

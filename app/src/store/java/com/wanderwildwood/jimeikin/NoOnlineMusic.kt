@@ -68,6 +68,7 @@ object NoOnlineMusic : OnlineMusic {
     override fun unplayableMessage(errorClassName: String, message: String): Int? =
         if (errorClassName == NotInThisEdition::class.java.name) R.string.main_not_in_this_edition else null
     override fun resolveStream(id: String): Pair<String, String?> = throw NotInThisEdition()
+    override fun addressRefused(id: String): Boolean = false
 
     override suspend fun download(item: DownloadItem, targetDir: File, client: OkHttpClient, onProgress: (Float) -> Unit): Boolean = false
     override suspend fun upgradeCandidates(inUse: () -> Set<String>): List<SongEntity> = emptyList()

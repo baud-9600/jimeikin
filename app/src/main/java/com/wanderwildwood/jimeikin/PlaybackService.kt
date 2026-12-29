@@ -103,6 +103,30 @@ class PlaybackService : MediaSessionService() {
     private val rejoinRun = Runnable { tryRejoin() }
     private var networkCallback: android.net.ConnectivityManager.NetworkCallback? = null
 
+    /**
+     * A catalogue song whose address was given and then refused is looked for the other way,
+     * once, and goes on from where it was. Without this the same address was handed out for
+     * half an hour, so pressing play again only failed again.
+     */
+    private fun lookedForAgain(player: Player, error: PlaybackException): Boolean {
+        val status = generateSequence<Throwable>(error) { it.cause }
+            .filterIsInstance<HttpDataSource.InvalidResponseCodeException>()
+            .firstOrNull()?.responseCode
+        if (status != 403 && status != 404 && status != 410) return false
+        val item = player.currentMediaItem ?: return false
+        val config = item.localConfiguration ?: return false
+        val app = application as? CalmMusic ?: return false
+        if (!app.online.isCatalogueHost(config.uri.host.orEmpty())) return false
+        val id = config.customCacheKey ?: config.uri.getQueryParameter("v") ?: config.uri.lastPathSegment ?: return false
+        if (!app.online.addressRefused(id)) return false
+        kotlin.concurrent.thread {
+            // What was kept of the first address may be another recording's format than the next one's.
+            runCatching { app.mediaCache.removeResource(id) }
+            placeTicker.post { if (exo === player && player.currentMediaItem?.mediaId == item.mediaId) player.prepare() }
+        }
+        return true
+    }
+
     /** True when the drop was taken quietly and a rejoin is on its way; false to say it. */
     private fun quietlyRejoin(player: Player, error: PlaybackException): Boolean {
         val id = player.currentMediaItem?.mediaId
@@ -318,6 +342,7 @@ class PlaybackService : MediaSessionService() {
             override fun onPlayerError(error: PlaybackException) {
                 super.onPlayerError(error)
                 if (quietlyRejoin(player, error)) return
+                if (lookedForAgain(player, error)) return
                 errorCallback?.invoke(error)
             }
 
