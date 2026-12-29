@@ -751,6 +751,7 @@
     <string name="library_album_loading">Loading album...</string>
     <!-- Shown when the album's songs fail to load and the error carries no message of its own -->
     <string name="library_album_load_failed">Failed to load album songs</string>
+    <string name="library_album_song_missing">Not available</string>
     <string name="library_album_no_songs">No songs in this album</string>
     <!-- Tab over a multi-disc album. %1$d is the disc number -->
     <string name="library_album_disc">Disc %1$d</string>

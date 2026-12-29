@@ -5,6 +5,12 @@ import kotlinx.coroutines.CancellationException
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -56,6 +62,9 @@ fun AlbumDetailsScreen(
     // Each song's mark comes as its own file lands, not when the library is read again behind it.
     val landedDownloads by viewModel.landedDownloads.collectAsState()
     val songs = remember(loadedSongs, landedDownloads) { DownloadMarks.marked(loadedSongs, landedDownloads) }
+    // Songs the album has that cannot be played: shown in their places, and kept out of [songs],
+    // which is what play, shuffle, playlists and downloads are given.
+    var missing by remember { mutableStateOf<List<SongUiModel>>(emptyList()) }
     var isLoading by remember { mutableStateOf(true) }
     var loadedAlbum by remember { mutableStateOf<Any?>(null) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
@@ -79,7 +88,14 @@ fun AlbumDetailsScreen(
         errorMessage = null
         try {
             loadedSongs = viewModel.getAlbumSongsForDetails(album)
+            missing = viewModel.missingAlbumSongs(album)
             loadedAlbum = showing
+            isLoading = false
+            // What is there is shown at once; the rest of the album joins it when it is found.
+            if (viewModel.completeAlbumListing(album)) {
+                loadedSongs = viewModel.getAlbumSongsForDetails(album)
+                missing = viewModel.missingAlbumSongs(album)
+            }
         } catch (e: CancellationException) {
             // Not a failure: a newer read took this one's place (a download landed, say, and the
             // list is read again). Shown as one, it put "The coroutine scope left the
@@ -91,8 +107,14 @@ fun AlbumDetailsScreen(
         isLoading = false
     }
 
-    val discNumbers = remember(songs) {
-        songs.map { it.discNumber ?: 1 }.distinct().sorted()
+    val rows = remember(songs, missing) {
+        if (missing.isEmpty()) songs
+        else (songs + missing).sortedWith(compareBy({ it.discNumber ?: 1 }, { it.trackNumber ?: Int.MAX_VALUE }))
+    }
+    val missingIds = remember(missing) { missing.map { it.id }.toSet() }
+
+    val discNumbers = remember(rows) {
+        rows.map { it.discNumber ?: 1 }.distinct().sorted()
     }
 
     var selectedDiscIndex by remember(discNumbers) { mutableIntStateOf(0) }
@@ -119,7 +141,7 @@ fun AlbumDetailsScreen(
                 }
             }
 
-            songs.isEmpty() -> {
+            rows.isEmpty() -> {
                 Box(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
@@ -140,9 +162,9 @@ fun AlbumDetailsScreen(
 
                     val currentDiscNumber = discNumbers.getOrElse(selectedDiscIndex) { 1 }
                     val displaySongs = if (discNumbers.size > 1) {
-                        songs.filter { (it.discNumber ?: 1) == currentDiscNumber }
+                        rows.filter { (it.discNumber ?: 1) == currentDiscNumber }
                     } else {
-                        songs
+                        rows
                     }
 
                     PagedColumnMMD(
@@ -156,6 +178,10 @@ fun AlbumDetailsScreen(
                         item(key = "menu-hint") { MenuHintLine(displaySongs.isNotEmpty()) }
                         items(displaySongs.size) { index ->
                             val song = displaySongs[index]
+                            if (song.id in missingIds) {
+                                MissingSongItem(song)
+                                return@items
+                            }
                             SongItem(
                                 song = song,
                                 isCurrentlyPlaying = song.id == currentSongId,
@@ -244,6 +270,43 @@ fun AlbumDetailsScreen(
         }
     }
 }
+/** A song of the album that cannot be played: its place, title and length in gray, and no press. */
+@Composable
+private fun MissingSongItem(song: SongUiModel) {
+    val gray = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).semantics(mergeDescendants = true) {},
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TextMMD(
+            text = song.trackNumber?.toString().orEmpty(),
+            style = MaterialTheme.typography.labelSmall,
+            color = gray,
+            modifier = Modifier.width(28.dp),
+            textAlign = TextAlign.Center,
+        )
+        Column(modifier = Modifier.weight(1f)) {
+            TextMMD(
+                text = song.title,
+                style = MaterialTheme.typography.bodyLarge,
+                color = gray,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            TextMMD(
+                text = listOfNotNull(stringResource(R.string.library_album_song_missing), song.durationText?.takeIf { it.isNotBlank() })
+                    .joinToString(" • "),
+                style = MaterialTheme.typography.labelSmall,
+                color = gray,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
 /** Pressed once it says what it will do; pressed again, before any other touch, it does it. */
 @Composable
 private fun RemoveAlbumButton(count: Int, onConfirmed: () -> Unit) {

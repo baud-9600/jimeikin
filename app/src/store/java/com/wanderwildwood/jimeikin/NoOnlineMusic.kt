@@ -39,6 +39,8 @@ object NoOnlineMusic : OnlineMusic {
 
     override suspend fun search(query: String): OnlineSearch = OnlineSearch(emptyList(), emptyList(), emptyList())
     override suspend fun albumSongs(album: AlbumUiModel): List<SongUiModel> = emptyList()
+    override fun missingSongs(album: AlbumUiModel): List<SongUiModel> = emptyList()
+    override suspend fun completeListing(album: AlbumUiModel): Boolean = false
     override suspend fun findArtist(name: String): OnlineArtistUiModel? = null
     override suspend fun artistPage(browseId: String, downloads: List<SongUiModel>): OnlineArtistPage =
         OnlineArtistPage(name = "", songs = emptyList(), albums = emptyList(), singles = emptyList())

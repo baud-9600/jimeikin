@@ -26,12 +26,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import com.wanderwildwood.jimeikin.CalmMusic
 import com.wanderwildwood.jimeikin.R
+import com.wanderwildwood.jimeikin.YouTubeMusic
 import com.wanderwildwood.jimeikin.youTubeAccount
 
 /**
  * The YouTube section of Settings, which only the full edition has; see [SettingsScreen]. One
  * heading and then the rows, so no row has to say "YouTube" again: the account (and its
- * disconnect), the two switches, and whether YouTube links open here.
+ * disconnect), the three switches, and whether YouTube links open here.
  */
 internal fun LazyListScope.onlineSection(connected: Boolean, onConnectClick: () -> Unit) {
     accountRows(connected, onConnectClick)
@@ -43,6 +44,16 @@ internal fun LazyListScope.onlineSection(connected: Boolean, onConnectClick: () 
             label = stringResource(R.string.settings_fill_album_gaps),
             checked = completeAlbums,
             onCheckedChange = online::setCompleteAlbums,
+        )
+    }
+
+    item {
+        val online = (LocalContext.current.applicationContext as CalmMusic).online as YouTubeMusic
+        val wholeAlbums by online.wholeAlbums.collectAsState()
+        SwitchRow(
+            label = stringResource(R.string.settings_whole_albums),
+            checked = wholeAlbums,
+            onCheckedChange = online::setWholeAlbums,
         )
     }
 

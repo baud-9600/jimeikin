@@ -4,6 +4,7 @@ import org.json.JSONObject
 
 /** One track of an album as YouTube Music's own album page lists it. */
 data class InnertubeAlbumTrack(
+    /** Empty for a song the page lists and YouTube will not play. */
     val videoId: String,
     val title: String,
     /** Null where the row leaves it out, which it does when it is the album's artist. */
@@ -18,6 +19,10 @@ data class InnertubeAlbumPage(
     val artist: String?,
     val year: Int?,
     val tracks: List<InnertubeAlbumTrack>,
+    /** As [tracks], with the songs YouTube lists and will not play in their places. */
+    val rows: List<InnertubeAlbumTrack> = tracks,
+    /** "Album", "Single" or "EP", as the page's header says, or null. */
+    val kind: String? = null,
 ) {
     companion object {
         val EMPTY = InnertubeAlbumPage(title = "", artist = null, year = null, tracks = emptyList())
@@ -27,7 +32,15 @@ data class InnertubeAlbumPage(
 /** An album page's header and tracks; see [parseAlbumTracks] and [parseAlbumHeader]. */
 internal fun parseAlbumPage(root: JSONObject): InnertubeAlbumPage {
     val (title, artist, year) = parseAlbumHeader(root)
-    return InnertubeAlbumPage(title = title, artist = artist, year = year, tracks = parseAlbumTracks(root))
+    val rows = parseAlbumRows(root)
+    return InnertubeAlbumPage(
+        title = title,
+        artist = artist,
+        year = year,
+        tracks = rows.filter { it.videoId.isNotEmpty() },
+        rows = rows,
+        kind = parseAlbumKind(root),
+    )
 }
 
 /**
@@ -74,7 +87,24 @@ internal fun parseAlbumHeader(root: JSONObject): Triple<String, String?, Int?> {
  * from one search to the next, so the page re-sorted itself each time it was drawn again. A
  * track YouTube cannot play has no video id and is left out.
  */
-internal fun parseAlbumTracks(root: JSONObject): List<InnertubeAlbumTrack> {
+internal fun parseAlbumTracks(root: JSONObject): List<InnertubeAlbumTrack> =
+    parseAlbumRows(root).filter { it.videoId.isNotEmpty() }
+
+/** The first word of the header's subtitle, "Album • 1959": what kind of release it is. */
+internal fun parseAlbumKind(root: JSONObject): String? = root.optJSONObject("contents")
+    ?.optJSONObject("twoColumnBrowseResultsRenderer")
+    ?.optJSONArray("tabs")?.optJSONObject(0)
+    ?.optJSONObject("tabRenderer")
+    ?.optJSONObject("content")
+    ?.optJSONObject("sectionListRenderer")
+    ?.optJSONArray("contents")?.optJSONObject(0)
+    ?.optJSONObject("musicResponsiveHeaderRenderer")
+    ?.optJSONObject("subtitle")
+    ?.optJSONArray("runs")?.optJSONObject(0)
+    ?.optString("text")?.trim()?.takeIf { it.isNotEmpty() }
+
+/** As [parseAlbumTracks], and the songs YouTube lists and will not play, with no video id. */
+internal fun parseAlbumRows(root: JSONObject): List<InnertubeAlbumTrack> {
     val sections = root.optJSONObject("contents")
         ?.optJSONObject("twoColumnBrowseResultsRenderer")
         ?.optJSONObject("secondaryContents")
@@ -115,7 +145,7 @@ private fun parseAlbumTrack(item: JSONObject): InnertubeAlbumTrack? {
         ?: item.optJSONObject("playlistItemData")
             ?.optString("videoId")
             .takeUnless { it.isNullOrBlank() }
-        ?: return null
+        ?: ""
 
     // The second column is the track's artists when they differ from the album's: "A & B",
     // as runs with the joins between them. Empty when it is the album artist's own.

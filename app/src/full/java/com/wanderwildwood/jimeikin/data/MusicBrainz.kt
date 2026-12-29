@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import com.wanderwildwood.jimeikin.BuildConfig
+import com.wanderwildwood.jimeikin.WholeAlbum
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -73,7 +74,7 @@ object MusicBrainz {
     private val passLock = Mutex()
 
     /** Thrown when MusicBrainz refuses or cannot be reached: the pass stops there. */
-    private class Unavailable(message: String) : Exception(message)
+    internal class Unavailable(message: String) : Exception(message)
 
     private suspend fun get(url: String): String = requestLock.withLock {
         val wait = lastRequestAt + SPACING_MS - System.currentTimeMillis()
@@ -154,6 +155,28 @@ object MusicBrainz {
         }
     }
 
+    /**
+     * The album [title] by [artist] as it was released, for a page YouTube lists only [have]
+     * songs of; null when it is whole already or is not known here. MusicBrainz is often too
+     * busy to answer at once, so a refusal is tried twice more; then [Unavailable] is thrown.
+     */
+    internal suspend fun wholeAlbum(title: String, artist: String, have: Int): MusicBrainzParse.Release? {
+        val search = getPatiently("$BASE/release/?fmt=json&limit=100&query=" + enc(WholeAlbum.query(title, artist)))
+        val pick = WholeAlbum.pick(title, artist, have, MusicBrainzParse.candidates(search)) ?: return null
+        return MusicBrainzParse.release(getPatiently("$BASE/release/${enc(pick.id)}?fmt=json&inc=recordings+artist-credits"))
+    }
+
+    private suspend fun getPatiently(url: String): String {
+        repeat(2) {
+            try {
+                return get(url)
+            } catch (e: Unavailable) {
+                delay(2_000)
+            }
+        }
+        return get(url)
+    }
+
     private suspend fun find(album: MusicBrainzMatcher.LocalAlbum): MusicBrainzMatcher.AlbumMatch? {
         val search = get("$BASE/release/?fmt=json&limit=10&query=" + enc(MusicBrainzMatcher.query(album)))
         val candidates = MusicBrainzMatcher.pick(album, MusicBrainzParse.candidates(search))
@@ -169,8 +192,20 @@ object MusicBrainz {
 /** MusicBrainz's JSON, read into what the matcher needs. */
 object MusicBrainzParse {
 
-    data class Candidate(val id: String, val title: String, val artist: String, val score: Int, val trackCount: Int)
-    data class Track(val disc: Int, val position: Int, val title: String, val lengthMillis: Long?)
+    data class Candidate(
+        val id: String,
+        val title: String,
+        val artist: String,
+        val score: Int,
+        val trackCount: Int,
+        /** "Official", "Bootleg" and so on, or empty. */
+        val status: String = "",
+        /** "Album", "Single", "EP", or empty. */
+        val kind: String = "",
+        /** How many further kinds it is: "Live", "Compilation". */
+        val moreKinds: Int = 0,
+    )
+    data class Track(val disc: Int, val position: Int, val title: String, val lengthMillis: Long?, val artist: String = "")
     data class Release(val id: String, val title: String, val artist: String, val year: Int?, val tracks: List<Track>)
 
     private fun credit(o: JSONObject): String {
@@ -189,7 +224,13 @@ object MusicBrainzParse {
         return (0 until releases.length()).mapNotNull { i ->
             val r = releases.optJSONObject(i) ?: return@mapNotNull null
             val id = r.optString("id").takeIf { it.isNotBlank() } ?: return@mapNotNull null
-            Candidate(id, r.optString("title"), credit(r), r.optInt("score", 0), r.optInt("track-count", 0))
+            val group = r.optJSONObject("release-group")
+            Candidate(
+                id, r.optString("title"), credit(r), r.optInt("score", 0), r.optInt("track-count", 0),
+                status = r.optString("status"),
+                kind = group?.optString("primary-type").orEmpty(),
+                moreKinds = group?.optJSONArray("secondary-types")?.length() ?: 0,
+            )
         }
     }
 
@@ -207,7 +248,7 @@ object MusicBrainzParse {
                 val title = track.optString("title").ifEmpty { track.optJSONObject("recording")?.optString("title").orEmpty() }
                 if (title.isBlank()) continue
                 val length = if (track.isNull("length")) null else track.optLong("length", 0L).takeIf { it > 0 }
-                tracks += Track(disc, track.optInt("position", t + 1), title, length)
+                tracks += Track(disc, track.optInt("position", t + 1), title, length, credit(track))
             }
         }
         val year = r.optString("date").take(4).toIntOrNull()

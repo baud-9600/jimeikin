@@ -194,6 +194,9 @@ class YouTubeCopiesTest {
         assertEquals(listOf(null, "The Lanterns & Tidewater", null), tracks.map { it.artist })
         assertEquals(listOf(200_000L, 3_723_000L, 245_000L), tracks.map { it.durationMillis })
         assertEquals(emptyList<InnertubeAlbumTrack>(), parseAlbumTracks(JSONObject()))
+        val rows = parseAlbumRows(root)
+        assertEquals(listOf("vidA", "vidB", "", "vidD"), rows.map { it.videoId })
+        assertEquals("Not playable here", rows[2].title)
     }
 
     private fun column(run: JSONObject) = JSONObject().put(

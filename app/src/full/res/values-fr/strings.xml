@@ -21,6 +21,7 @@
     <!-- Switch: fetch an album's missing tracks from YouTube -->
     <string name="settings_fill_album_gaps">Ajouter les pistes manquantes des albums</string>
     <!-- Switch row: when the last song in the queue is a YouTube song, add the songs YouTube Music would play after it -->
+    <string name="settings_whole_albums">Afficher les albums entiers, d\'après MusicBrainz</string>
     <string name="settings_keep_playing_similar">Continuer avec des pistes similaires</string>
     <!-- Row title for the signed-in YouTube account -->
     <string name="settings_youtube_account">Compte</string>

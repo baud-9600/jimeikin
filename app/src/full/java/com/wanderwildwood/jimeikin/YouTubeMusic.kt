@@ -10,6 +10,9 @@ import com.wanderwildwood.jimeikin.ui.AlbumUiModel
 import com.wanderwildwood.jimeikin.ui.OnlineArtistUiModel
 import com.wanderwildwood.jimeikin.ui.SongUiModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -134,10 +137,82 @@ class YouTubeMusic(private val app: CalmMusic) : OnlineMusic {
     /** The album's own page on YouTube Music, when it came from there and so has its id. */
     private suspend fun albumTracks(album: AlbumUiModel): List<SongUiModel> {
         if (!album.id.startsWith("MPRE")) return emptyList()
-        val tracks = withContext(Dispatchers.IO) {
-            runCatching { innertube.getAlbumTracks(album.id) }.getOrDefault(emptyList())
+        val page = withContext(Dispatchers.IO) {
+            runCatching { innertube.getAlbumPage(album.id) }.getOrDefault(InnertubeAlbumPage.EMPTY)
         }
-        return songsOf(tracks, album)
+        val rows = page.rows.mapIndexed { index, track ->
+            track.copy(trackNumber = track.trackNumber ?: (index + 1), artist = track.artist ?: album.artist ?: page.artist)
+        }
+        val key = listingKey(album)
+        missing[key] = rows.filter { it.videoId.isEmpty() }.map {
+            WholeAlbum.missing(it.title, it.artist.orEmpty(), it.durationMillis, 1, it.trackNumber ?: 0, album.title)
+        }
+        // A single is not an album with songs left out.
+        if (page.kind == "Album") canBeCompleted[key] = album.artist ?: page.artist.orEmpty()
+        return songsOf(rows.filter { it.videoId.isNotEmpty() }, album)
+    }
+
+    // What each listing in albumListings lacks, which of them is an album MusicBrainz can be
+    // asked about (and who it is by), and which has been asked about.
+    private val missing = ConcurrentHashMap<String, List<SongUiModel>>()
+    private val canBeCompleted = ConcurrentHashMap<String, String>()
+    private val completed: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
+    override fun missingSongs(album: AlbumUiModel): List<SongUiModel> = missing[listingKey(album)].orEmpty()
+
+    override suspend fun completeListing(album: AlbumUiModel): Boolean {
+        if (!_wholeAlbums.value) return false
+        val key = listingKey(album)
+        val artist = canBeCompleted[key]?.takeIf { it.isNotBlank() } ?: return false
+        val songs = albumListings[key] ?: return false
+        if (key in completed) return false
+        val listed = (songs.map { WholeAlbum.Row(it, playable = true) } +
+            missing[key].orEmpty().map { WholeAlbum.Row(it, playable = false) })
+            .sortedBy { it.song.trackNumber ?: Int.MAX_VALUE }
+
+        var answered = true
+        val release = try {
+            com.wanderwildwood.jimeikin.data.MusicBrainz.wholeAlbum(album.title, artist, listed.size)
+        } catch (e: com.wanderwildwood.jimeikin.data.MusicBrainz.Unavailable) {
+            answered = false
+            null
+        }
+        val whole = release?.let { WholeAlbum.lay(listed, it, album.title, artist) } ?: listed
+
+        // A song the album's page lacks is often on YouTube all the same, on another release.
+        val have = songs.map { it.id }.toSet()
+        val gaps = whole.filter { !it.playable }.take(MOST_GAPS)
+        val found = mutableMapOf<String, SongUiModel>()
+        for (some in gaps.chunked(4)) {
+            coroutineScope {
+                some.map { row -> async(Dispatchers.IO) { row.song to findSong(row.song) } }.awaitAll()
+            }.forEach { (gap, result) ->
+                if (result.isFailure) answered = false
+                result.getOrNull()?.takeIf { it.id !in have }?.let {
+                    found[gap.id] = it.copy(discNumber = gap.discNumber, trackNumber = gap.trackNumber, album = album.title)
+                }
+            }
+        }
+        if (answered) completed += key
+        val changed = found.isNotEmpty() || whole !== listed
+        if (changed) {
+            albumListings[key] = whole.mapNotNull { if (it.playable) it.song else found[it.song.id] }.distinctBy { it.id }
+            missing[key] = whole.filter { !it.playable && it.song.id !in found }.map { it.song }
+        }
+        return changed
+    }
+
+    /** The song on YouTube, null when it is not there, or a failure when YouTube did not answer. */
+    private suspend fun findSong(song: SongUiModel): Result<SongUiModel?> = try {
+        Result.success(
+            innertube.searchSongs("${song.title} ${song.artist}", limit = 5)
+                .firstOrNull { WholeAlbum.isSame(song, it) }
+                ?.toSong(trackNumber = null),
+        )
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Result.failure(e)
     }
 
     /**
@@ -499,6 +574,13 @@ class YouTubeMusic(private val app: CalmMusic) : OnlineMusic {
         _completeAlbums.value = enabled
     }
 
+    private val _wholeAlbums = MutableStateFlow(prefs.getBoolean(KEY_WHOLE_ALBUMS, true))
+    val wholeAlbums: StateFlow<Boolean> = _wholeAlbums.asStateFlow()
+    fun setWholeAlbums(enabled: Boolean) {
+        prefs.edit { putBoolean(KEY_WHOLE_ALBUMS, enabled) }
+        _wholeAlbums.value = enabled
+    }
+
     /** Off unless chosen: when a YouTube song is the last in the queue, add what YouTube plays after it. */
     private val _keepPlayingSimilar = MutableStateFlow(prefs.getBoolean(KEY_KEEP_PLAYING_SIMILAR, false))
     override val keepPlayingSimilar: StateFlow<Boolean> = _keepPlayingSimilar.asStateFlow()
@@ -530,6 +612,9 @@ class YouTubeMusic(private val app: CalmMusic) : OnlineMusic {
 
     private companion object {
         const val KEY_COMPLETE_ALBUMS_WITH_YOUTUBE = "complete_albums_with_youtube"
+        const val KEY_WHOLE_ALBUMS = "whole_albums_from_musicbrainz"
+        /** The most songs looked for one by one for one album. */
+        const val MOST_GAPS = 30
         const val KEY_KEEP_PLAYING_SIMILAR = "keep_playing_similar"
         const val KEY_YOUTUBE_ACCOUNT_COOKIE = "youtube_account_cookie"
         const val KEY_WEB_SESSION_FORGOTTEN = "youtube_web_session_forgotten_v1"

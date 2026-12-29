@@ -30,6 +30,11 @@ single artist stays a single artist however many guests appear on its tracks. So
 album in their tags are grouped by the folder they sit in, and a "CD 2" folder joins its album
 as disc 2.
 
+An album opened from YouTube is shown whole, even where YouTube lists only some of it: its track
+list is looked up on musicbrainz.org by title and artist, and each missing song is looked for on
+YouTube once more. A song that cannot be played keeps its place, in gray. Settings → **Show whole
+albums, looked up at MusicBrainz** turns this off.
+
 Albums with gaps in their tags (no album artist, no year, no track numbers) can be filled in
 from MusicBrainz: Settings → **Fill in album details from MusicBrainz**, off to begin with.
 Each such album's title and artist are looked up once on musicbrainz.org, about one album a
@@ -284,7 +289,8 @@ Your settings and local library stay on the phone, and so do your downloads, in
 Music/Music Box. The app goes online only for what you use: your own music server, at the
 address you type in; Radio Browser (radio-browser.info), to browse and search stations, and each station's own stream while it
 plays; api.zippopotam.us, only for a US or Canadian postal code typed into the radio search;
-musicbrainz.org, only with Fill in album details from MusicBrainz switched on; and
+musicbrainz.org, for the track list of a YouTube album you open, unless you switch that off, and
+for your own albums only with Fill in album details from MusicBrainz switched on; and
 YouTube and YouTube Music, to search, stream and download audio, to ask what plays next when
 Keep playing similar songs is on, and once to fetch again as AAC a song downloaded as Opus
 before 2.18.2. There are no ads, no analytics and no tracking SDKs. The same is said in the

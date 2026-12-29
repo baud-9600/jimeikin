@@ -352,6 +352,14 @@ class CalmMusicViewModel(
         return app.online.inAlbumOrder(app.online.withCopies(songs, downloadedOnlineSongs()))
     }
 
+    /** The songs of an album opened from search that can only be shown; see [OnlineMusic.missingSongs]. */
+    fun missingAlbumSongs(album: AlbumUiModel): List<SongUiModel> =
+        if (onPhoneOnly.value || album.sourceType != "ONLINE_SEARCH") emptyList() else app.online.missingSongs(album)
+
+    /** Looks up the rest of an album opened from search; true when its page has more to show. */
+    suspend fun completeAlbumListing(album: AlbumUiModel): Boolean =
+        !onPhoneOnly.value && album.sourceType == "ONLINE_SEARCH" && app.online.completeListing(album)
+
     /** The catalogue's downloads in the library, which listings are matched against. */
     private suspend fun downloadedOnlineSongs(): List<SongUiModel> = withContext(Dispatchers.IO) {
         songDao.getSongsBySourceType("ONLINE_SEARCH_DOWNLOAD").map { entity ->

@@ -628,6 +628,7 @@
     <string name="library_album_loading">Chargement de l\'album...</string>
     <!-- Shown when the album's songs fail to load and the error carries no message of its own -->
     <string name="library_album_load_failed">Impossible de charger les pistes de l\'album</string>
+    <string name="library_album_song_missing">Non disponible</string>
     <string name="library_album_no_songs">Aucune piste dans cet album</string>
     <!-- Tab over a multi-disc album. %1$d is the disc number -->
     <string name="library_album_disc">Disque %1$d</string>

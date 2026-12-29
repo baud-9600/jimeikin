@@ -54,6 +54,18 @@ interface OnlineMusic {
     /** An album's songs as the catalogue lists them, or none. */
     suspend fun albumSongs(album: AlbumUiModel): List<SongUiModel>
 
+    /**
+     * The songs [album] has that [albumSongs] does not, as far as is known: to show in their
+     * places, never to play, queue or download.
+     */
+    fun missingSongs(album: AlbumUiModel): List<SongUiModel>
+
+    /**
+     * Looks up the whole of an album that [albumSongs] has listed. True when [albumSongs] and
+     * [missingSongs] have more to give than before. Never throws.
+     */
+    suspend fun completeListing(album: AlbumUiModel): Boolean
+
     /** The catalogue's page for an artist named exactly [name], or null. */
     suspend fun findArtist(name: String): OnlineArtistUiModel?
 
