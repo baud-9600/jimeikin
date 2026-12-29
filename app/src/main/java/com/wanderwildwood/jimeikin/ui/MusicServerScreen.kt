@@ -135,7 +135,7 @@ fun MusicServerScreen(
                     onValueChange = { address = it },
                     label = { TextMMD(text = stringResource(R.string.library_server_address)) },
                     placeholder = {
-                        TextMMD(text = if (kind == ServerKind.JELLYFIN) "jellyfin.example.org" else "music.example.org")
+                        TextMMD(text = "music.example.org")
                     },
                     singleLine = true,
                     readOnly = isBusy,
