@@ -1,0 +1,8 @@
+{
+  "uniqueId": "roboto-medium-numbers",
+  "name": "Roboto typeface",
+  "description": "The digits of Roboto Medium, Copyright 2011 Google Inc., which come with AndroidX Media3's player controls.",
+  "developers": [{ "name": "Google" }],
+  "website": "https://github.com/googlefonts/roboto",
+  "licenses": ["Apache-2.0"]
+}

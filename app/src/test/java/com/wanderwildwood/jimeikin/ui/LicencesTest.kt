@@ -33,7 +33,7 @@ class LicencesTest {
         "com.google.guava:guava", "com.squareup.okhttp3:okhttp", "com.squareup.okio:okio",
         "androidx.media3:media3-exoplayer", "androidx.room:room-runtime", "com.mudita:MMD",
         "net.jthink:jaudiotagger", "org.jetbrains.kotlinx:kotlinx-coroutines-core",
-        "Lato typeface", "Material Symbols icons", "CalmMusic (this app is a fork)",
+        "Lato typeface", "Roboto typeface", "Material Symbols icons", "CalmMusic (this app is a fork)",
         "Java library desugaring (desugar_jdk_libs)", "Public Suffix List",
     ) + if (BuildConfig.FLAVOR == "full") listOf(
         "com.github.TeamNewPipe:NewPipeExtractor", "com.github.TeamNewPipe:nanojson",
