@@ -670,6 +670,21 @@ fun CalmMusic(
     }
     fun sourcesOn() = searchSourcesOn(searchSources, searchSourcesOffered)
 
+    // Raised when the field is emptied, so a search still out does not bring its results back.
+    var searchRound by remember { mutableIntStateOf(0) }
+
+    fun clearSearch() {
+        searchRound++
+        searchedQuery = ""
+        searchSongs = emptyList()
+        searchAlbums = emptyList()
+        searchArtists = emptyList()
+        linkResults = null
+        linkNotice = null
+        searchError = null
+        isSearching = false
+    }
+
     fun performSearch() {
         if (searchQuery.isBlank()) return
         // On phone only: the library's own matches show as you type, and nothing is asked of
@@ -687,11 +702,13 @@ fun CalmMusic(
             searchArtists = emptyList()
             linkResults = emptyList()
             linkNotice = null
+            val round = searchRound
             searchScope.launch {
                 isSearching = true
                 try {
                     val found = runCatching { app.online.searchLink(asked) }
                         .getOrElse { LinkSearch.Cannot(R.string.library_search_failed) }
+                    if (round != searchRound) return@launch
                     when (found) {
                         is LinkSearch.Song -> {
                             linkResults = listOf(SearchResult.Song(found.song))
@@ -710,7 +727,7 @@ fun CalmMusic(
                         is LinkSearch.Cannot -> linkNotice = context.getString(found.message)
                     }
                 } finally {
-                    isSearching = false
+                    if (round == searchRound) isSearching = false
                 }
             }
             return
@@ -726,6 +743,7 @@ fun CalmMusic(
         // search with YouTube turned off: nothing goes out for it.
         if (isSearching || !app.online.available || SearchSource.ONLINE !in sourcesOn()) return
 
+        val round = searchRound
         searchScope.launch {
             isSearching = true
             searchError = null
@@ -736,6 +754,7 @@ fun CalmMusic(
             searchArtists = emptyList()
             try {
                 val found = app.online.search(searchQuery)
+                if (round != searchRound) return@launch
                 searchSongs = found.songs
                 searchAlbums = found.albums
                 searchArtists = found.artists
@@ -743,12 +762,13 @@ fun CalmMusic(
                 val topVideoIds = found.songs.take(5).map { it.id }
                 app.online.precacheSearch(topVideoIds)
             } catch (e: Exception) {
+                if (round != searchRound) return@launch
                 searchError = context.getString(R.string.main_search_error)
                 searchSongs = emptyList()
                 searchAlbums = emptyList()
                 searchArtists = emptyList()
             } finally {
-                isSearching = false
+                if (round == searchRound) isSearching = false
             }
         }
     }
@@ -2254,7 +2274,10 @@ fun CalmMusic(
                         canNavigateBack = canNavigateBack,
                         focusRequester = focusRequester,
                         searchQuery = searchQuery,
-                        onSearchQueryChange = { searchQuery = it },
+                        onSearchQueryChange = {
+                            searchQuery = it
+                            if (it.isEmpty()) clearSearch()
+                        },
                         onPerformSearchClick = { performSearch() },
                         selectedAlbum = selectedAlbum,
                         // Each page is named by its own artist. Preferring the library's here
@@ -2731,6 +2754,7 @@ fun CalmMusic(
                         },
                         results = searchResults,
                         notice = linkNotice,
+                        fieldEmpty = searchQuery.isBlank(),
                         onPlaySongClick = { song: SongUiModel ->
                             // Plays on down the list, through whatever songs follow it.
                             val songs = searchResults.filterIsInstance<SearchResult.Song>().map { it.song }
