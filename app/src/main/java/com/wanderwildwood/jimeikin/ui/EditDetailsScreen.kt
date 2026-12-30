@@ -43,8 +43,8 @@ fun SongUiModel.isEditable(): Boolean = sourceType == "LOCAL_FILE"
 /**
  * The tags of one song, or the album-wide ones of several.
  *
- * For an album only the album's name and who it is by are offered: those are the fields
- * every track has to share, and a title or track number set across twelve songs at once is
+ * For an album only the album's name, who it is by and its year are offered: those are the
+ * fields every track has to share, and a title or track number set across twelve songs at once is
  * never what anyone meant. Only fields that were changed are written.
  */
 @Composable
@@ -71,6 +71,8 @@ fun EditDetailsScreen(
     var albumArtist by remember(initial) { mutableStateOf(initial.albumArtist.orEmpty()) }
     var track by remember(initial) { mutableStateOf(initial.trackNumber.orEmpty()) }
 
+    var year by remember(initial) { mutableStateOf(initial.year.orEmpty()) }
+
     fun changed(now: String, was: String?) = now.trim().takeIf { it != was.orEmpty().trim() }
     val fields = TagEditor.Fields(
         title = if (isAlbum) null else changed(title, initial.title),
@@ -78,9 +80,12 @@ fun EditDetailsScreen(
         album = changed(album, initial.album),
         albumArtist = changed(albumArtist, initial.albumArtist),
         trackNumber = if (isAlbum) null else changed(track, initial.trackNumber),
+        year = changed(year, initial.year),
     )
     val hasChanges = fields != TagEditor.Fields()
     val trackIsValid = track.isBlank() || track.trim().toIntOrNull()?.let { it > 0 } == true
+    // One the file came with is left alone, whatever it says; one typed here is four digits.
+    val yearIsValid = fields.year.isNullOrEmpty() || Regex("[1-9][0-9]{3}").matches(fields.year)
 
     // Cancel and Save stay at the foot, above the keyboard; the fields scroll over them.
     Column(modifier = Modifier.fillMaxSize().imePadding()) {
@@ -102,6 +107,7 @@ fun EditDetailsScreen(
             }
             Field(album, { album = it }, R.string.edit_details_album, !isSaving)
             Field(albumArtist, { albumArtist = it }, R.string.edit_details_album_artist, !isSaving)
+            Field(year, { year = it }, R.string.edit_details_year, !isSaving, numeric = true)
             if (!isAlbum) {
                 Field(track, { track = it }, R.string.edit_details_track, !isSaving, numeric = true)
             }
@@ -127,7 +133,7 @@ fun EditDetailsScreen(
             }
             Spacer(modifier = Modifier.width(8.dp))
             ButtonMMD(
-                onClick = { if (hasChanges && trackIsValid && !isSaving) onSave(fields) },
+                onClick = { if (hasChanges && trackIsValid && yearIsValid && !isSaving) onSave(fields) },
                 modifier = Modifier.weight(1f),
             ) {
                 TextMMD(text = stringResource(R.string.player_save))

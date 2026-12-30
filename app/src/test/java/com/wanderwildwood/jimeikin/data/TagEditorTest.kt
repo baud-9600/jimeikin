@@ -88,6 +88,19 @@ class TagEditorTest {
     }
 
     @Test
+    fun aYearIsWrittenReadBackAndTakenAway() {
+        for (name in tagged + untagged) {
+            val file = fixture(name)
+            val before = if (name in tagged) read(file) else "||||"
+            assertNull(name, TagEditor.editFile(file, TagEditor.Fields(year = "1998")))
+            assertEquals(name, "1998", AudioFileIO.read(file).tag.getFirst(FieldKey.YEAR).take(4))
+            assertEquals(name, before, read(file))
+            assertNull(name, TagEditor.editFile(file, TagEditor.Fields(year = "")))
+            assertEquals(name, "", AudioFileIO.read(file).tag.getFirst(FieldKey.YEAR))
+        }
+    }
+
+    @Test
     fun anMp3WithOnlyTheOldTagKeepsWhatItSaidWhenOneFieldIsEdited() {
         val file = id3v1()
         assertNull(TagEditor.editFile(file, TagEditor.Fields(albumArtist = "Ada Whitlock")))

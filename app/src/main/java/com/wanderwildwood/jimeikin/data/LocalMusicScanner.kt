@@ -436,7 +436,11 @@ object LocalMusicScanner {
             val discStr = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DISC_NUMBER)
             val trackStr = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_CD_TRACK_NUMBER)
             val durationStr = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
+            // A FLAC or Ogg file says its year in DATE, which Android hands over as the date. In
+            // an M4A that is when the file was made, so it is asked for only where it is the year.
             val yearStr = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_YEAR)
+                ?: retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DATE)
+                    ?.takeIf { name.substringAfterLast('.', "").lowercase() in DEEP_READ_EXTENSIONS }
 
             LocalMetadata(
                 title = rawTitle.normalizeTagString(),
@@ -457,6 +461,15 @@ object LocalMusicScanner {
                 retriever.release()
             } catch (_: Exception) {
             }
+        }
+
+        if (meta.year == null && name.endsWith(".mp3", ignoreCase = true)) {
+            val year = try {
+                context.contentResolver.openInputStream(uri)?.buffered()?.use(Id3Year::read)
+            } catch (_: Exception) {
+                null
+            }
+            meta = meta.copy(year = year)
         }
 
         if (meta.albumArtist.isNullOrBlank() &&

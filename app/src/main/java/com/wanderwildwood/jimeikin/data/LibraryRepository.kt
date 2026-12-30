@@ -18,8 +18,9 @@ import kotlinx.coroutines.withContext
  * 4: a compilation with no Album Artist tag is filed under Various Artists, whole.
  * 5: a song with no album in its tags takes its folder's name as its album, and placeholder
  * tags ("Unknown Album", "<unknown>") count as no tag.
+ * 6: the year is read from the newest kind of MP3 tag, and from FLAC and Ogg files.
  */
-private const val LOCAL_ALBUM_KEY_VERSION = 5
+private const val LOCAL_ALBUM_KEY_VERSION = 6
 
 /**
  * Repository responsible for performing library-related data work against the

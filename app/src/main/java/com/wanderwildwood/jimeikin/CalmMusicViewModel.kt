@@ -2092,6 +2092,13 @@ class CalmMusicViewModel(
                     if (result.uri.toString() != song.id) {
                         playlistDao.updateSongIdForAllPlaylists(song.id, result.uri.toString())
                     }
+                    // The rescan keeps the year on record where a file gives none, so a year
+                    // taken away has to be taken off the record here.
+                    if (fields.year != null) {
+                        rawSongDao.getSongById(song.id)?.let {
+                            rawSongDao.upsertAll(listOf(it.copy(releaseYear = fields.year.toIntOrNull())))
+                        }
+                    }
                 }
                 // The edited copy is whole under its pending name, and the rescan that
                 // follows gives it the file's name back.

@@ -38,6 +38,8 @@ object TagEditor {
         val album: String? = null,
         val albumArtist: String? = null,
         val trackNumber: String? = null,
+        /** Four digits. A fuller date in the file ("2004-05-03") is read as its year. */
+        val year: String? = null,
     )
 
     sealed class Result {
@@ -93,6 +95,7 @@ object TagEditor {
                 album = tag.getFirst(FieldKey.ALBUM),
                 albumArtist = tag.getFirst(FieldKey.ALBUM_ARTIST),
                 trackNumber = tag.getFirst(FieldKey.TRACK).substringBefore('/'),
+                year = tag.getFirst(FieldKey.YEAR).trim().take(4),
             )
         } catch (_: Exception) {
             null
@@ -148,6 +151,7 @@ object TagEditor {
             tag.put(FieldKey.ALBUM, fields.album)
             tag.put(FieldKey.ALBUM_ARTIST, fields.albumArtist)
             tag.put(FieldKey.TRACK, fields.trackNumber)
+            tag.put(FieldKey.YEAR, fields.year)
             audioFile.commit()
         } catch (_: Exception) {
             return Result.Unsupported
@@ -162,7 +166,8 @@ object TagEditor {
             !check.agrees(FieldKey.ARTIST, fields.artist) ||
             !check.agrees(FieldKey.ALBUM, fields.album) ||
             !check.agrees(FieldKey.ALBUM_ARTIST, fields.albumArtist) ||
-            !check.agrees(FieldKey.TRACK, fields.trackNumber)
+            !check.agrees(FieldKey.TRACK, fields.trackNumber) ||
+            !check.agrees(FieldKey.YEAR, fields.year)
         ) {
             return Result.Failed(Step.FIELDS_DIFFER)
         }
