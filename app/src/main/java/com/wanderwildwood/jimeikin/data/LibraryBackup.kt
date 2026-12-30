@@ -16,7 +16,7 @@ import java.time.Instant
  * song from a music folder is named by the file it was on this phone; it comes back where the
  * same folder is read again, and is passed over quietly where it is not.
  *
- * Not in the file: playlists read from .m3u files or from a music server (the scan and the
+ * Not in the file: playlists read from .m3u files, folders or a music server (the scan and the
  * server's sync make them again), the songs themselves, hearts and settings. A restore leaves
  * those playlists as they are.
  *
@@ -28,8 +28,8 @@ object LibraryBackup {
     const val FORMAT = "jimeikin-backup"
     const val VERSION = 1
 
-    /** Playlists the app reads from elsewhere have ids starting so: an .m3u file ([M3uImporter]), a music server ([SubsonicSync]). */
-    val READ_FROM_ELSEWHERE = listOf("M3U:", "SUBSONIC:PLAYLIST:")
+    /** Playlists the app reads from elsewhere have ids starting so: an .m3u file ([M3uImporter]), a folder ([FolderPlaylists]), a music server ([SubsonicSync]). */
+    val READ_FROM_ELSEWHERE = listOf("M3U:", FolderPlaylists.PREFIX, "SUBSONIC:PLAYLIST:")
 
     /** Sources whose songs are put back into the library from the file when they are missing. */
     val SONGS_KEPT_IN_FILE = setOf("ONLINE_SEARCH", "SUBSONIC")

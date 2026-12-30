@@ -918,6 +918,9 @@
     <!-- Settings: a filter that limits Songs, Albums, Artists and Playlists to what is on the phone (downloaded, or a file in a music folder) -->
     <string name="settings_on_phone_only">On phone only</string>
     <string name="settings_on_phone_only_note">Songs, Albums, Artists and Playlists show only what is on the phone, so they work with no connection.</string>
+    <!-- Settings switch: each folder of music on the phone or card is listed under Playlists too -->
+    <string name="settings_folders_as_playlists">Folders as playlists</string>
+    <string name="settings_folders_as_playlists_note">Each folder with songs in it is listed under Playlists too. Your files stay as they are.</string>
     <string name="settings_artists_ignore_the">Sort artists past “The”</string>
     <string name="settings_artists_ignore_the_note">The Beatles sorts with the Bs. Names still show as written.</string>
     <!-- A line above the library pages while On phone only is on; tapping it turns it off -->

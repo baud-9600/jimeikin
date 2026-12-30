@@ -848,6 +848,9 @@
     <string name="page_arrow_next">Nächste Seite</string>
     <string name="settings_on_phone_only">Nur auf dem Telefon</string>
     <string name="settings_on_phone_only_note">Titel, Alben, Künstler und Playlists zeigen nur, was auf dem Telefon ist, und funktionieren so ohne Verbindung.</string>
+    <!-- Settings switch: each folder of music on the phone or card is listed under Playlists too -->
+    <string name="settings_folders_as_playlists">Ordner als Playlists</string>
+    <string name="settings_folders_as_playlists_note">Jeder Ordner mit Musik steht auch unter Playlists. Deine Dateien bleiben, wie sie sind.</string>
     <string name="settings_artists_ignore_the">Künstler ohne „The“ sortieren</string>
     <string name="settings_artists_ignore_the_note">The Beatles steht bei B. Namen bleiben, wie sie geschrieben sind.</string>
     <string name="library_on_phone_only_line">Nur auf dem Telefon. Tippen, um alles zu zeigen.</string>

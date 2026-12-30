@@ -280,6 +280,16 @@ class CalmMusicSettingsManager(context: Context) {
         _artistsIgnoreThe.value = on
     }
 
+    private val _foldersAsPlaylists = MutableStateFlow(prefs.getBoolean(KEY_FOLDERS_AS_PLAYLISTS, false))
+
+    /** Whether each folder of music is a playlist too ([FolderPlaylists]). The next scan makes or clears them. */
+    val foldersAsPlaylists: StateFlow<Boolean> = _foldersAsPlaylists.asStateFlow()
+
+    fun setFoldersAsPlaylists(on: Boolean) {
+        prefs.edit { putBoolean(KEY_FOLDERS_AS_PLAYLISTS, on) }
+        _foldersAsPlaylists.value = on
+    }
+
     private val _keepServerFavorites = MutableStateFlow(prefs.getBoolean(KEY_KEEP_SERVER_FAVORITES, false))
 
     /**
@@ -380,6 +390,7 @@ class CalmMusicSettingsManager(context: Context) {
         private const val KEY_ALBUM_DETAILS_LOOKUP = "album_details_lookup"
         private const val KEY_SKIP_BUTTONS = "skip_buttons"
         private const val KEY_ON_PHONE_ONLY = "on_phone_only"
+        private const val KEY_FOLDERS_AS_PLAYLISTS = "folders_as_playlists"
         private const val KEY_ARTISTS_IGNORE_THE = "artists_ignore_the"
         private const val KEY_SORT_SONGS = "sort_songs"
         private const val KEY_SORT_ALBUMS = "sort_albums"

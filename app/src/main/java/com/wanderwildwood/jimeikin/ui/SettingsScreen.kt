@@ -302,6 +302,23 @@ fun SettingsScreen(
         // Room, not a rule, between the folders and the switches.
         item { Spacer(Modifier.height(16.dp)) }
 
+        item {
+            // The scan makes the playlists or takes them away, so the switch waits for one under way.
+            val settings = (context.applicationContext as com.wanderwildwood.jimeikin.CalmMusic).settingsManager
+            val foldersAsPlaylists by settings.foldersAsPlaylists.collectAsState()
+            SwitchRow(
+                label = stringResource(R.string.settings_folders_as_playlists),
+                checked = foldersAsPlaylists,
+                onCheckedChange = { on ->
+                    if (!isRescanningLocal && !isIngestingLocal) {
+                        settings.setFoldersAsPlaylists(on)
+                        onRescanLocalMusicClick()
+                    }
+                },
+                note = stringResource(R.string.settings_folders_as_playlists_note),
+            )
+        }
+
         // Album details from MusicBrainz, in the edition that has the lookup (src/full).
         albumDetailsSwitch(onRescan = onRescanLocalMusicClick)
 

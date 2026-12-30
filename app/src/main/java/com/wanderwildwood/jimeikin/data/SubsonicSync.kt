@@ -236,7 +236,8 @@ object SubsonicSync {
                 .associateBy { it.id }
 
             val takenNames = playlistDao.getAllPlaylistsWithSongCount()
-                .filterNot { it.id.startsWith("SUBSONIC:PLAYLIST:") }
+                // A folder that happens to share the name is no copy of the server's playlist.
+                .filterNot { it.id.startsWith("SUBSONIC:PLAYLIST:") || it.id.startsWith(FolderPlaylists.PREFIX) }
                 .map { ArtistNames.key(it.name) }
                 .toHashSet()
 

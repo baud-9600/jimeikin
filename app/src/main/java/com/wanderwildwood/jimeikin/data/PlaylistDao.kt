@@ -49,6 +49,10 @@ interface PlaylistDao {
     @Query("UPDATE playlists SET name = :name, description = :description WHERE id = :id")
     suspend fun updatePlaylistMetadata(id: String, name: String, description: String?)
 
+    /** Where a playlist stands in the list, which goes by date: for those [FolderPlaylists] keeps. */
+    @Query("UPDATE playlists SET createdAt = :createdAt WHERE id = :id")
+    suspend fun updateCreatedAt(id: String, createdAt: Long)
+
     @Delete
     suspend fun deletePlaylist(playlist: PlaylistEntity)
 
@@ -123,13 +127,13 @@ interface PlaylistDao {
     suspend fun getServerPlaylistTracks(): List<PlaylistTrackEntity>
 
     /**
-     * Every playlist made in the app, and its rows; those read from .m3u files or a music
-     * server stay (the same split as [LibraryBackup.isOwn]).
+     * Every playlist made in the app, and its rows; those read from .m3u files, folders or a
+     * music server stay (the same split as [LibraryBackup.isOwn]).
      */
-    @Query("DELETE FROM playlist_tracks WHERE playlistId NOT LIKE 'M3U:%' AND playlistId NOT LIKE 'SUBSONIC:PLAYLIST:%'")
+    @Query("DELETE FROM playlist_tracks WHERE playlistId NOT LIKE 'M3U:%' AND playlistId NOT LIKE 'FOLDER:%' AND playlistId NOT LIKE 'SUBSONIC:PLAYLIST:%'")
     suspend fun deleteOwnPlaylistTracks()
 
-    @Query("DELETE FROM playlists WHERE id NOT LIKE 'M3U:%' AND id NOT LIKE 'SUBSONIC:PLAYLIST:%'")
+    @Query("DELETE FROM playlists WHERE id NOT LIKE 'M3U:%' AND id NOT LIKE 'FOLDER:%' AND id NOT LIKE 'SUBSONIC:PLAYLIST:%'")
     suspend fun deleteOwnPlaylists()
 
     @Insert(onConflict = OnConflictStrategy.ABORT)

@@ -267,6 +267,7 @@ class LibraryRepository(
                                     albumDao.deleteBySourceType("LOCAL_FILE")
                                     artistDao.deleteBySourceType("LOCAL_FILE")
                                 }
+                                FolderPlaylists.clear(app, playlistDao)
                                 return@withContext
                             }
 
@@ -348,6 +349,26 @@ class LibraryRepository(
                                 playlistDao = playlistDao,
                             )
 
+                            if (app.settingsManager.foldersAsPlaylists.value) {
+                                FolderPlaylists.update(
+                                    context = app,
+                                    folders = FolderPlaylists.plan(
+                                        // Music Box's own downloads are not in the scan's songs.
+                                        scannedAudio.relativePathBySongId.filterKeys { it in scannedById },
+                                    ) { tree ->
+                                        MusicFolderName.quick(
+                                            tree,
+                                            app.getString(R.string.settings_folder_phone),
+                                            app.getString(R.string.settings_folder_card),
+                                        ).substringAfterLast(" > ")
+                                    },
+                                    incomplete = scannedAudio.unreadableTreeUris + scannedAudio.partlyReadTreeUris,
+                                    playlistDao = playlistDao,
+                                )
+                            } else {
+                                FolderPlaylists.clear(app, playlistDao)
+                            }
+
                             // Albums and artists are rebuilt from what was found, so they can
                             // only be cleared when everything was read. Cleared and written in
                             // one transaction, so a scan cut off between the two leaves them as
@@ -384,6 +405,7 @@ class LibraryRepository(
                 } else {
                     FolderReach.update(emptySet(), emptySet())
                     withContext(Dispatchers.IO) {
+                        FolderPlaylists.clear(app, playlistDao)
                         database.withTransaction {
                             songDao.deleteBySourceType("LOCAL_FILE")
                             albumDao.deleteBySourceType("LOCAL_FILE")

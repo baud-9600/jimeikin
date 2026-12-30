@@ -614,7 +614,7 @@ fun folderAlbumOf(relativePath: String): FolderAlbum? {
     return FolderAlbum(name, disc)
 }
 
-private val DISC_FOLDER = Regex("""(?i)(?:cd|disc|disk)\s*[-_.]?\s*(\d{1,2})""")
+internal val DISC_FOLDER = Regex("""(?i)(?:cd|disc|disk)\s*[-_.]?\s*(\d{1,2})""")
 
 private val GENERIC_FOLDERS = setOf(
     "music", "musik", "musique", "música", "musica", "audio", "songs", "mp3", "mp3s", "flac",

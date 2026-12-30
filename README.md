@@ -46,6 +46,11 @@ Any `.m3u` or `.m3u8` file inside a chosen folder becomes a playlist, in file or
 naming files that are not on the phone are skipped. Editing the file on a computer and
 scanning again rewrites that playlist rather than making a second one.
 
+Settings → **Folders as playlists** lists each folder with songs in it as a playlist too, in
+file name order. It is off to begin with. A song added to a folder joins its playlist at the
+next scan. A folder's playlist can be renamed or put in another order, and one that is deleted
+stays away until the switch is turned off and on again. The files themselves are not touched.
+
 A song's tags can be changed from its long-press menu → **Edit details** (title, artist,
 album, album artist, track number), and a whole album's name and album artist from the
 pencil on its page. The change is written into the file itself. The tags go into a copy
