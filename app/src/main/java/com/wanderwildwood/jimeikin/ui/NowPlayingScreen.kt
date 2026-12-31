@@ -47,6 +47,9 @@ enum class RepeatMode {
     OFF,
     QUEUE,
     ONE,
+
+    /** Plays this song and stops there, until the button is pressed again. */
+    STOP,
 }
 
 @Composable
@@ -221,6 +224,7 @@ fun NowPlayingScreen(
                         RepeatMode.OFF -> Triple(Icons.Repeat, stringResource(R.string.player_repeat_off), false)
                         RepeatMode.QUEUE -> Triple(Icons.Repeat, stringResource(R.string.player_repeat_queue), true)
                         RepeatMode.ONE -> Triple(Icons.RepeatOne, stringResource(R.string.player_repeat_current_song), true)
+                        RepeatMode.STOP -> Triple(Icons.StopAfter, stringResource(R.string.player_stop_after_song), true)
                     }
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(

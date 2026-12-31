@@ -48,6 +48,9 @@ class NowPlayingStorage(context: Context) {
     fun spot(): Pair<String, Long>? =
         prefs.getString(KEY_SPOT_ID, null)?.takeIf { it.isNotEmpty() }?.let { it to prefs.getLong(KEY_SPOT_MS, 0L) }
 
+    /** Whether the repeat button was left on "stop after this song", for a player started without the screen. */
+    fun stopsAfterSong(): Boolean = prefs.getString(KEY_REPEAT_MODE, null) == NowPlayingRepeatModeKeys.STOP
+
     fun load(): NowPlayingSnapshot? {
         val queueStr = prefs.getString(KEY_QUEUE_IDS, null) ?: return null
         val ids = queueStr
@@ -100,4 +103,5 @@ object NowPlayingRepeatModeKeys {
     const val OFF = "off"
     const val QUEUE = "queue"
     const val ONE = "one"
+    const val STOP = "stop"
 }

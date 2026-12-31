@@ -265,6 +265,7 @@
     <string name="player_repeat_off">Repeat off</string>
     <string name="player_repeat_queue">Repeat queue</string>
     <string name="player_repeat_current_song">Repeat current song</string>
+    <string name="player_stop_after_song">Stop after this song</string>
 
     <!-- Now Playing: a small word under the top bar saying the song is not on the phone -->
     <string name="player_streaming">Streaming</string>

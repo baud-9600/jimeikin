@@ -873,6 +873,7 @@ class CalmMusicViewModel(
             RepeatMode.OFF -> NowPlayingRepeatModeKeys.OFF
             RepeatMode.QUEUE -> NowPlayingRepeatModeKeys.QUEUE
             RepeatMode.ONE -> NowPlayingRepeatModeKeys.ONE
+            RepeatMode.STOP -> NowPlayingRepeatModeKeys.STOP
         }
         val isShuffleOn = state.isShuffleOn
         val originalIds = if (isShuffleOn) state.originalPlaybackQueue.map { it.id } else emptyList()
@@ -927,6 +928,9 @@ class CalmMusicViewModel(
             if (localController?.playbackState == Player.STATE_IDLE && localController.mediaItemCount > 0) {
                 localController.prepare()
             }
+            // Played to its end with nothing after it: Play starts it again.
+            val last = state.playbackQueueIndex?.let { it >= state.playbackQueue.lastIndex } ?: true
+            if (localController?.playbackState == Player.STATE_ENDED && last) localController.seekTo(0L)
             localController?.playWhenReady = true
         }
 
@@ -1487,7 +1491,8 @@ class CalmMusicViewModel(
         val newRepeat = when (state.repeatMode) {
             RepeatMode.OFF -> RepeatMode.QUEUE
             RepeatMode.QUEUE -> RepeatMode.ONE
-            RepeatMode.ONE -> RepeatMode.OFF
+            RepeatMode.ONE -> RepeatMode.STOP
+            RepeatMode.STOP -> RepeatMode.OFF
         }
 
         _playbackState.value = state.copy(repeatMode = newRepeat)
@@ -1679,7 +1684,9 @@ class CalmMusicViewModel(
                 if (isCatalogueSong || currentSong?.sourceType == "ONLINE_SEARCH_DOWNLOAD") addSimilarIfLast(state, controller)
 
                 // Handle End-of-Track / End-of-Segment Auto-Advance
-                if (playbackState == Player.STATE_ENDED && currentSong != null) {
+                // Stopped there on purpose ("stop after this song"): nothing follows until Play.
+                val stoppedHere = state.repeatMode == RepeatMode.STOP && !controller.playWhenReady
+                if (playbackState == Player.STATE_ENDED && currentSong != null && !stoppedHere) {
                     val songId = currentSong.id
                     if (songId != lastCompletedSongId) {
                         lastCompletedSongId = songId
@@ -2681,6 +2688,12 @@ class CalmMusicViewModel(
     }
 
     init {
+        // The player is told whenever the repeat button moves on or off "stop after this song".
+        // The first value is only the empty state; the service has read the kept one itself.
+        viewModelScope.launch {
+            _playbackState.map { it.repeatMode == RepeatMode.STOP }.distinctUntilChanged().drop(1)
+                .collect { PlaybackService.setStopAfterSong(it) }
+        }
         // "On phone only" turned on reads the library again, to build its lists; turned off,
         // they are let go. Either way a page open on an album or an artist reads itself again.
         viewModelScope.launch {
@@ -2805,6 +2818,7 @@ class CalmMusicViewModel(
                     val repeatMode = when (snapshot.repeatModeKey) {
                         NowPlayingRepeatModeKeys.QUEUE -> RepeatMode.QUEUE
                         NowPlayingRepeatModeKeys.ONE -> RepeatMode.ONE
+                        NowPlayingRepeatModeKeys.STOP -> RepeatMode.STOP
                         else -> RepeatMode.OFF
                     }
 

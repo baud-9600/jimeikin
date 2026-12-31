@@ -290,6 +290,14 @@ class PlaybackService : MediaSessionService() {
 
         private var running: java.lang.ref.WeakReference<PlaybackService>? = null
 
+        /**
+         * "Stop after this song" on the repeat button. The player's own switch: it stops as the
+         * last of the song is heard, not a moment into the next. Main thread.
+         */
+        fun setStopAfterSong(on: Boolean) {
+            running?.get()?.exo?.pauseAtEndOfMediaItems = on
+        }
+
         /** Sets the sleep timer to [minutes] from now, or turns it off with null. Main thread. */
         fun setSleepTimer(minutes: Int?) {
             running?.get()?.startSleep(minutes)
@@ -332,6 +340,7 @@ class PlaybackService : MediaSessionService() {
 
         player.setHandleAudioBecomingNoisy(true)
         exo = player
+        player.pauseAtEndOfMediaItems = (application as? CalmMusic)?.nowPlayingStorage?.stopsAfterSong() == true
         running = java.lang.ref.WeakReference(this)
         watchNetwork()
 

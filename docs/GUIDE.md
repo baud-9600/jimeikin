@@ -246,6 +246,10 @@ Needs headphones — they are the aerial.
 One now-playing queue, mixing local files and YouTube tracks. Shuffle and repeat without
 losing your place. The Now Playing screen is large type and little else.
 
+The repeat button has four steps: play to the end of the queue, repeat the queue, repeat this
+song, and stop after this song. The last one plays the song and then stops, for a guided
+meditation or one piece before bed, and it stays that way until you press the button again.
+
 The skip buttons on headphones, a Bluetooth speaker or the lock screen go through the same
 queue: next plays the next song, and previous starts the song again, or goes back one when
 pressed in its first three seconds. Settings can make them skip ahead 30 seconds and back 10
