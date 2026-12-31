@@ -34,6 +34,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -442,8 +444,6 @@ private fun StationRow(
     isFavourite: Boolean,
     onPlay: () -> Unit,
     onToggleFavourite: () -> Unit,
-    /** What holding does, said under the row; null for the usual add / remove line. */
-    holdHint: String? = null,
 ) {
     Column(
         modifier = Modifier
@@ -454,8 +454,7 @@ private fun StationRow(
         TextMMD(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         if (subtitle != null) TextMMD(subtitle, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         TextMMD(
-            text = holdHint
-                ?: if (isFavourite) stringResource(R.string.player_radio_favorite_hold_to_remove) else stringResource(R.string.player_radio_hold_to_add),
+            text = if (isFavourite) stringResource(R.string.player_radio_favorite_hold_to_remove) else stringResource(R.string.player_radio_hold_to_add),
             style = MaterialTheme.typography.labelSmall,
         )
     }
@@ -672,6 +671,7 @@ private fun RadioHome(
         FolderStations(
             folder = openFolder,
             stations = keptStations.filter { it.folder == openFolder },
+            apart = tellApart(keptStations),
             onPlayStation = onPlayStation,
             onHoldStation = onHoldStation,
             onHoldFolder = { onHoldFolder(openFolder) },
@@ -680,63 +680,44 @@ private fun RadioHome(
     }
     // Folders first, by name, then the favourites in none.
     val loose = keptStations.filter { it.folder.isBlank() }
+    val apart = tellApart(keptStations)
     PagedColumnMMD(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
         onPullAtTop = onPullAtTop,
     ) {
-        // The two ways in stay at the top. They were under the favourites, which was fine with
+        // The ways in stay at the top. They were under the favourites, which was fine with
         // three of them and would not have been with thirty: the doors would have walked off
         // the bottom of the screen as the list grew, and the list is meant to grow.
         item {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { onBrowse() }
-                    .padding(vertical = 10.dp),
-            ) {
-                TextMMD(stringResource(R.string.player_radio_by_place), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
-                TextMMD(stringResource(R.string.player_radio_by_place_subtitle), style = MaterialTheme.typography.labelSmall)
-            }
+            DoorRow(stringResource(R.string.player_radio_by_place), onClick = onBrowse)
             DottedRule(start = 0.dp)
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { onDirectory() }
-                    .padding(vertical = 10.dp),
-            ) {
-                TextMMD(stringResource(R.string.player_radio_by_kind), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
-                TextMMD(stringResource(R.string.player_radio_by_kind_subtitle), style = MaterialTheme.typography.labelSmall)
-            }
+        }
+        item {
+            DoorRow(stringResource(R.string.player_radio_by_kind), onClick = onDirectory)
             DottedRule(start = 0.dp)
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { onAddByAddress() }
-                    .padding(vertical = 10.dp),
-            ) {
-                TextMMD(stringResource(R.string.player_radio_by_address), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
-                TextMMD(stringResource(R.string.player_radio_by_address_subtitle), style = MaterialTheme.typography.labelSmall)
-            }
-            if (hasTuner) {
+        }
+        item {
+            DoorRow(stringResource(R.string.player_radio_by_address), onClick = onAddByAddress)
+        }
+        if (hasTuner) {
+            item {
                 DottedRule(start = 0.dp)
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { onOpenTuner() }
-                        .padding(vertical = 10.dp),
-                ) {
-                    TextMMD(stringResource(R.string.player_radio_fm), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
-                    TextMMD(stringResource(R.string.player_radio_fm_subtitle), style = MaterialTheme.typography.labelSmall)
-                }
+                DoorRow(
+                    stringResource(R.string.player_radio_fm),
+                    onClick = onOpenTuner,
+                    note = stringResource(R.string.player_radio_fm_subtitle),
+                )
             }
-            Spacer(Modifier.height(16.dp))
+        }
+        item {
             HorizontalDividerMMD(thickness = 2.dp)
             Spacer(Modifier.height(12.dp))
             TextMMD(
                 text = if (keptStations.isEmpty()) stringResource(R.string.player_radio_no_favorites) else stringResource(R.string.player_radio_favorites),
-                style = MaterialTheme.typography.labelSmall,
-                modifier = Modifier.padding(bottom = 4.dp),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(bottom = 4.dp).semantics { heading() },
             )
             if (keptStations.isEmpty()) {
                 Spacer(Modifier.height(8.dp))
@@ -761,22 +742,20 @@ private fun RadioHome(
 
         items(loose.size) { index ->
             val station = loose[index]
-            FavouriteRow(station, onPlay = { onPlayStation(station) }, onHold = { onHoldStation(station) })
+            FavouriteNameRow(station.title, apart[station.id], onPlay = { onPlayStation(station) }, onHold = { onHoldStation(station) })
             if (index != loose.lastIndex) DottedRule(start = 0.dp)
         }
+        if (loose.isNotEmpty()) item { HoldHint() }
     }
 }
 
-/** A favourite: tap to hear it, hold to put it in a folder or take it off the list. */
+/** Said once under the favorites, rather than on every row. */
 @Composable
-private fun FavouriteRow(station: RadioStationEntity, onPlay: () -> Unit, onHold: () -> Unit) {
-    StationRow(
-        title = station.title,
-        subtitle = listOf(station.place, station.country).filter { it.isNotBlank() }.joinToString(" • ").ifBlank { null },
-        isFavourite = true,
-        onPlay = onPlay,
-        onToggleFavourite = onHold,
-        holdHint = stringResource(R.string.player_radio_favorite_hold_for_folder),
+private fun HoldHint() {
+    TextMMD(
+        stringResource(R.string.player_radio_favorite_hold_hint),
+        style = MaterialTheme.typography.labelSmall,
+        modifier = Modifier.padding(vertical = 10.dp),
     )
 }
 
@@ -806,6 +785,7 @@ private fun FolderRow(name: String, count: Int, onOpen: () -> Unit, onHold: () -
 private fun FolderStations(
     folder: String,
     stations: List<RadioStationEntity>,
+    apart: Map<String, String>,
     onPlayStation: (RadioStationEntity) -> Unit,
     onHoldStation: (RadioStationEntity) -> Unit,
     onHoldFolder: () -> Unit,
@@ -828,9 +808,10 @@ private fun FolderStations(
         }
         items(stations.size) { index ->
             val station = stations[index]
-            FavouriteRow(station, onPlay = { onPlayStation(station) }, onHold = { onHoldStation(station) })
+            FavouriteNameRow(station.title, apart[station.id], onPlay = { onPlayStation(station) }, onHold = { onHoldStation(station) })
             if (index != stations.lastIndex) DottedRule(start = 0.dp)
         }
+        item { HoldHint() }
     }
 }
 

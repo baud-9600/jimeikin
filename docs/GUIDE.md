@@ -214,8 +214,8 @@ towns, and postal codes. A postal code is answered with the towns nearest it, wh
 typing one is actually asking. Both lists take a filter as well, because France alone has more
 than eighteen hundred stations.
 
-Tap a station to hear it. Hold one to put it in **Favorite stations**, at the top of the Radio
-tab under the two ways in; hold it again while browsing to take it back out. Nothing is written
+Tap a station to hear it. Hold one to put it in **Favorites**, on the Radio tab under
+the ways in; hold it again while browsing to take it back out. Nothing is written
 down until you hold a row, so a station can be listened to without joining a list. Holding a
 favorite on the Radio tab asks where it goes: into a folder (one you have, or a new one by
 name), out of any folder, or off the list. Folders sit above the loose favorites; tap one to

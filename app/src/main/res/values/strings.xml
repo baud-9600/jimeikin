@@ -416,9 +416,7 @@
     <string name="player_radio_nothing_by_that_name">Nothing by that name</string>
     <string name="player_radio_no_stations_here">No stations here</string>
     <string name="player_radio_by_place">Stations by place</string>
-    <string name="player_radio_by_place_subtitle">Somewhere else, on the air now</string>
-    <string name="player_radio_by_kind">Stations by country, language or genre</string>
-    <string name="player_radio_by_kind_subtitle">From Radio Browser, the most listened to first</string>
+    <string name="player_radio_by_kind">Country, language or genre</string>
     <string name="player_radio_directory">Radio Browser</string>
     <string name="player_radio_countries">Countries</string>
     <string name="player_radio_countries_subtitle">A whole country\'s stations at once, not region by region</string>
@@ -432,8 +430,7 @@
     <string name="player_radio_more">More stations</string>
     <string name="player_radio_more_loading">Reading the next stations…</string>
     <string name="player_radio_more_subtitle">The next %1$d</string>
-    <string name="player_radio_by_address">Add a station by its address</string>
-    <string name="player_radio_by_address_subtitle">For one not listed here: paste its stream</string>
+    <string name="player_radio_by_address">Add a station</string>
     <string name="player_radio_address_label">Stream address</string>
     <string name="player_radio_address_name_label">Name</string>
     <string name="player_radio_address_note">The address of the stream itself, or of a .m3u or .pls playlist that names it. MP3, AAC, Ogg, Opus, FLAC and HLS (.m3u8) streams play. It is played once, silently, before it is kept.</string>
@@ -447,8 +444,9 @@
     <string name="player_radio_fm">FM radio</string>
     <string name="player_radio_fm_subtitle">Opens the phone\'s tuner. Needs headphones.</string>
     <string name="player_radio_no_favorites">No favorite stations yet</string>
-    <string name="player_radio_favorites">Favorite stations</string>
-    <string name="player_radio_favorite_hold_for_folder">A favorite — hold for its folder or to remove</string>
+    <string name="player_radio_favorites">Favorites</string>
+    <string name="player_radio_favorite_hold_hint">Hold a station for its folder or to remove it.</string>
+    <string name="player_radio_favorite_hold_action">move or remove</string>
     <string name="player_radio_folder_row">%1$s ›</string>
     <string name="player_radio_folder_hold_to_rename">Hold to rename</string>
     <string name="player_radio_folder_put_in">Keep it in</string>

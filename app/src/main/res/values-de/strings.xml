@@ -391,9 +391,7 @@
     <string name="player_radio_nothing_by_that_name">Nichts unter diesem Namen</string>
     <string name="player_radio_no_stations_here">Hier gibt es keine Sender</string>
     <string name="player_radio_by_place">Sender nach Ort</string>
-    <string name="player_radio_by_place_subtitle">Woanders, gerade auf Sendung</string>
-    <string name="player_radio_by_address">Sender über seine Adresse hinzufügen</string>
-    <string name="player_radio_by_address_subtitle">Für einen, der hier fehlt: Stream einfügen</string>
+    <string name="player_radio_by_address">Sender hinzufügen</string>
     <string name="player_radio_address_label">Stream-Adresse</string>
     <string name="player_radio_address_name_label">Name</string>
     <string name="player_radio_address_note">Die Adresse des Streams selbst oder einer .m3u- oder .pls-Playlist, die ihn nennt. MP3-, AAC-, Ogg-, Opus-, FLAC- und HLS-Streams (.m3u8) werden abgespielt. Der Stream wird einmal stumm abgespielt, bevor er gespeichert wird.</string>
@@ -408,7 +406,8 @@
     <string name="player_radio_fm_subtitle">Öffnet den Tuner des Telefons. Kopfhörer erforderlich.</string>
     <string name="player_radio_no_favorites">Noch keine Lieblingssender</string>
     <string name="player_radio_favorites">Lieblingssender</string>
-    <string name="player_radio_favorite_hold_for_folder">Ein Lieblingssender — halten für Ordner oder Entfernen</string>
+    <string name="player_radio_favorite_hold_hint">Halte einen Sender für Ordner oder Entfernen gedrückt.</string>
+    <string name="player_radio_favorite_hold_action">in einen Ordner legen oder entfernen</string>
     <string name="player_radio_folder_row">%1$s ›</string>
     <string name="player_radio_folder_hold_to_rename">Halten zum Umbenennen</string>
     <string name="player_radio_folder_put_in">Ablegen in</string>

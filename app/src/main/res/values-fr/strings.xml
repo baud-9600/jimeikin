@@ -362,9 +362,7 @@
     <string name="player_radio_nothing_by_that_name">Rien avec ce nom</string>
     <string name="player_radio_no_stations_here">Pas de stations ici</string>
     <string name="player_radio_by_place">Stations par lieu</string>
-    <string name="player_radio_by_place_subtitle">En direct maintenant, quelque part ailleurs</string>
-    <string name="player_radio_by_address">Ajouter une station à partir de son adresse</string>
-    <string name="player_radio_by_address_subtitle">Coller le flux d\'une radio non listée ici</string>
+    <string name="player_radio_by_address">Ajouter une station</string>
     <string name="player_radio_address_label">Adresse du flux</string>
     <string name="player_radio_address_name_label">Nom</string>
     <string name="player_radio_address_note">L\'adresse du flux lui-même, ou d\'une playlist.m3u ou.pls qui le nomme. Il est lu une fois, silencieusement, avant d\'être conservé.</string>
@@ -378,8 +376,9 @@
     <string name="player_radio_fm">Radio FM</string>
     <string name="player_radio_fm_subtitle">Ouvre le tuner du téléphone. Nécessite des écouteurs.</string>
     <string name="player_radio_no_favorites">Pas encore de stations préférées</string>
-    <string name="player_radio_favorites">Stations préférées</string>
-    <string name="player_radio_favorite_hold_for_folder">Préférée — maintenez appuyé pour son dossier ou la supprimer</string>
+    <string name="player_radio_favorites">Préférées</string>
+    <string name="player_radio_favorite_hold_hint">Maintenez appuyé sur une station pour son dossier ou la supprimer.</string>
+    <string name="player_radio_favorite_hold_action">ranger ou supprimer</string>
     <string name="player_radio_folder_row">%1$s ›</string>
     <string name="player_radio_folder_hold_to_rename">Maintenez appuyé pour renommer</string>
     <string name="player_radio_folder_put_in">La ranger dans</string>
